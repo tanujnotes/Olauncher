@@ -20,10 +20,10 @@ import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.databinding.AdapterAppDrawerBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
+import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.showKeyboard
-import java.text.Normalizer
 
 class AppDrawerAdapter(
     private var flag: Int,
@@ -47,7 +47,7 @@ class AppDrawerAdapter(
                     oldItem.appPackage == newItem.appPackage && oldItem.user == newItem.user
 
                 oldItem is AppModel.PinnedShortcut && newItem is AppModel.PinnedShortcut ->
-                    oldItem.shortcutId == newItem.shortcutId && oldItem.user == newItem.user
+                    oldItem.identity == newItem.identity
 
                 oldItem is AppModel.PrivateSpaceHeader && newItem is AppModel.PrivateSpaceHeader -> true
 
@@ -61,9 +61,8 @@ class AppDrawerAdapter(
 
     private var autoLaunch = true
     private var isBangSearch = false
+    private var autoLaunchedQuery: String? = null
     var allowAutoLaunch = true
-    private val diacriticsRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
-    private val separatorsRegex = Regex("[-_+,.`'\\s\\p{Z}]")
     private val appFilter = createAppFilter()
     private val myUserHandle = android.os.Process.myUserHandle()
 
@@ -151,14 +150,17 @@ class AppDrawerAdapter(
                     val items = it as MutableList<AppModel>
                     appFilteredList = items
                     submitList(appFilteredList) {
-                        autoLaunch()
+                        autoLaunch(constraint?.toString())
                     }
                 }
             }
         }
     }
 
-    private fun autoLaunch() {
+    private fun autoLaunch(query: String?) {
+        // App list refreshes re-run the current query, so launch only once until it changes
+        if (query == autoLaunchedQuery) return
+        autoLaunchedQuery = null
         try {
             if (itemCount == 1
                 && autoLaunch
@@ -166,22 +168,16 @@ class AppDrawerAdapter(
                 && flag == Constants.FLAG_LAUNCH_APP
                 && appFilteredList.isNotEmpty()
                 && appFilteredList[0] !is AppModel.PrivateSpaceHeader
-            ) appClickListener(appFilteredList[0])
+                // Skip the empty bottom-padding item, left alone when the app list is empty
+                && appFilteredList[0].appPackage.isNotEmpty()
+            ) {
+                autoLaunchedQuery = query
+                appClickListener(appFilteredList[0])
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
-
-    private fun appLabelMatches(appLabel: String, charSearch: CharSequence): Boolean {
-        if (appLabel.startsWith(charSearch.trim(), true)) return true
-        val query = charSearch.normalizeForSearch()
-        return query.isNotEmpty() && appLabel.normalizeForSearch().startsWith(query, true)
-    }
-
-    private fun CharSequence.normalizeForSearch(): String =
-        Normalizer.normalize(this, Normalizer.Form.NFD)
-            .replace(diacriticsRegex, "")
-            .replace(separatorsRegex, "")
 
     fun setAppList(appsList: MutableList<AppModel>) {
         // Add empty app for bottom padding in recyclerview and assign to list
@@ -201,7 +197,7 @@ class AppDrawerAdapter(
     }
 
     fun launchFirstInList() {
-        val first = appFilteredList.firstOrNull { it !is AppModel.PrivateSpaceHeader }
+        val first = appFilteredList.firstOrNull { it !is AppModel.PrivateSpaceHeader && it.appPackage.isNotEmpty() }
         if (first != null) appClickListener(first)
     }
 
@@ -256,6 +252,10 @@ class AppDrawerAdapter(
                         true -> 1.0f
                         false -> 0.5f
                     }
+                    appDelete.text = if (appModel is AppModel.PinnedShortcut)
+                        root.context.getString(R.string.remove)
+                    else
+                        root.context.getString(R.string.delete)
                     appHide.text = if (flag == Constants.FLAG_HIDDEN_APPS)
                         root.context.getString(R.string.adapter_show)
                     else
