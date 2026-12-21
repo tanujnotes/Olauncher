@@ -20,7 +20,14 @@ android {
         versionCode 117
         versionName "v6.11.5"
 
-        resourceConfigurations += ["en", "ar", "cs", "da", "de", "el", "es-rES", "es-rUS", "fa", "fi", "fr", "iw", "hi", "hr", "hu", "in", "it", "ja", "ko", "nb", "nl", "pl", "pt-rBR", "ro", "ru-rRU", "sv", "th", "tr", "uk", "vi", "zh", "zh-rTW"]
+        resourceConfigurations += [
+            "en", "ar", "az", "bg", "bn", "ca", "cs", "da", "de", "el", "b+es+419",
+            "es-rES", "es-rUS", "et", "fa", "fi", "b+fil", "fr", "gu", "iw", "hi",
+            "hr", "hu", "in", "it", "ja", "ka", "kk", "ko", "lt", "lv", "mn", "mr",
+            "ms", "nb", "nl", "pa", "pl", "pt-rBR", "pt-rPT", "ro", "ru-rRU", "sk",
+            "sl", "sq", "sr", "sv", "sw", "ta", "te", "th", "tr", "uk", "ur", "uz",
+            "vi", "zh", "zh-rTW"
+        ]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
