@@ -417,7 +417,9 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     // Tells the widget the space it has, so it picks its matching layout
     private fun updateWidgetSize(hostView: AppWidgetHostView, height: Int) {
-        val density = resources.displayMetrics.density
+        // Posted, so the fragment may have been destroyed by a recreate before this runs
+        if (_binding == null || !hostView.isAttachedToWindow) return
+        val density = hostView.resources.displayMetrics.density
         val widthDp = hostView.width / density
         val heightDp = height / density
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
