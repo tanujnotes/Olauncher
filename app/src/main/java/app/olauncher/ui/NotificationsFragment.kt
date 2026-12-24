@@ -25,6 +25,12 @@ import app.olauncher.helper.showToast
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
+/**
+ * The filtered inbox, and the list of apps to mark as important or filtered.
+ *
+ * Opt-in: until notification access is granted, this screen only opens from settings and shows how to turn
+ * it on, and the home screen looks the same as without the feature.
+ */
 class NotificationsFragment : BaseFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()

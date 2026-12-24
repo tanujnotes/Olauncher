@@ -30,8 +30,16 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 
 /**
- * Leaves notifications from important apps alone, and moves the rest from the system shade to the
+ * Leaves notifications from important apps, and all calls, alone. Moves the rest from the system shade to the
  * in-app inbox. Talks to the UI only through [NotificationRepository].
+ *
+ * A filtered notification is dismissed only once it is stored. These always stay in the shade:
+ * - ongoing or non-clearable ones, calls, alarms, media, timers and navigation
+ * - ones without readable text, or whose text the system has hidden, e.g. one-time codes on Android 15+
+ * - ones from the private space, which are not stored either
+ *
+ * Runs only while the user has granted notification access, which is off by default. Notification contents
+ * are never logged and never leave the device.
  */
 class NotificationFilterService : NotificationListenerService() {
 

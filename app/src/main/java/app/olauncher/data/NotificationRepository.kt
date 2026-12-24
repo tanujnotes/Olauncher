@@ -24,6 +24,10 @@ import java.io.IOException
 /**
  * The only link between NotificationFilterService and the UI. Holds data only, never a service,
  * activity or fragment. Functions that touch the inbox do file IO, so call them off the main thread.
+ *
+ * The inbox is a single file in the app's private noBackupFilesDir, so it is left out of backups and device
+ * transfers. It keeps the newest [Constants.MAX_FILTERED_NOTIFICATIONS] entries. Nothing here uses the network
+ * or logs notification contents.
  */
 object NotificationRepository {
 

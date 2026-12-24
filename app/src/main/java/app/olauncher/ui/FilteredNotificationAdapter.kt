@@ -13,6 +13,7 @@ import app.olauncher.R
 import app.olauncher.data.FilteredNotification
 import app.olauncher.databinding.AdapterFilteredNotificationBinding
 
+/** Inbox rows. Tap opens the notification, long press shows or hides its full text. */
 class FilteredNotificationAdapter(
     private val clickListener: (FilteredNotification) -> Unit,
     private val allowListener: (FilteredNotification) -> Unit,
