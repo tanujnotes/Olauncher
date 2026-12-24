@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Not translated yet, so other languages show English -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingTranslation">
+    <string name="notifications">Notifications</string>
+    <string name="filtered_count">Filtered (%1$d)</string>
+    <string name="filtered_inbox">Filtered Inbox</string>
+    <string name="manage_apps">Manage Apps</string>
+    <string name="important">Important</string>
+    <string name="filtered">Filtered</string>
+    <string name="allow">Allow</string>
+    <string name="clear_all">Clear all</string>
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
+    <string name="no_filtered_notifications">No filtered notifications</string>
+    <string name="search_apps">Search apps</string>
+    <string name="app_is_now_important">%1$s is now important</string>
+    <string name="notification_access_message">Notification access is off, so nothing is being filtered.
+        \n\nWith access, Olauncher reads your notifications to move the ones from filtered apps here. They are stored only on this device.</string>
+    <string name="notification_access_action">Tap to turn on</string>
+    <string name="notification_summary" translatable="false">%1$s: %2$s</string>
+    <string name="notification_summary_more" translatable="false">%1$s  +%2$d</string>
+    <string name="notification_app_time" translatable="false">%1$s \u0020·\u0020 %2$s</string>
+</resources>

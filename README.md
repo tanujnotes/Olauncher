@@ -20,6 +20,12 @@ To maintain the simplicity of the launcher, a few niche features are available b
 
 Please check out the **[About](https://tanujnotes.substack.com/p/olauncher-minimal-af-launcher?utm_source=github)** page in the Olauncher settings for a complete list of features and **FAQs**.
 
+### Notification filter
+
+A minimal home screen can't stop notifications from distracting you. With the optional notification filter, important apps notify you as usual, while the rest are moved to an inbox inside Olauncher.
+
+It is off by default. To use it, go to Olauncher settings > Notifications and allow notification access. You choose which apps are important, and your notifications never leave your device.
+
 ##
 
 License: [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html)

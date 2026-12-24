@@ -18,18 +18,24 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import app.olauncher.data.AppModel
+import app.olauncher.data.ActiveNotification
 import app.olauncher.data.Constants
+import app.olauncher.data.FilteredNotification
+import app.olauncher.data.NotificationApp
+import app.olauncher.data.NotificationRepository
 import app.olauncher.data.Prefs
 import app.olauncher.helper.SingleLiveEvent
 import app.olauncher.helper.WallpaperWorker
 import app.olauncher.helper.formattedTimeSpent
 import app.olauncher.helper.getAppsList
+import app.olauncher.helper.getNotificationApps
 import app.olauncher.helper.getPrivateSpaceApps
 import app.olauncher.helper.getPrivateSpaceUserHandle
 import app.olauncher.helper.hasBeenMinutes
 import app.olauncher.helper.isOlauncherDefault
 import app.olauncher.helper.isPackageInstalled
 import app.olauncher.helper.isPrivateSpaceLocked
+import app.olauncher.helper.openNotification
 import app.olauncher.helper.showToast
 import app.olauncher.helper.usageStats.EventLogWrapper
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +62,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val screenTimeValue = MutableLiveData<String>()
     private var screenTimeJob: Job? = null
 
+    val notificationApps = MutableLiveData<List<NotificationApp>>()
+
     val privateSpaceApps = MutableLiveData<List<AppModel>?>()
     val privateSpaceLocked = MutableLiveData<Boolean>()
     val privateSpaceAvailable = MutableLiveData<Boolean>()
@@ -68,6 +76,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val resetLauncherLiveData = SingleLiveEvent<Unit?>()
     // Home button for recents feature disabled
     // val showRecentApps = SingleLiveEvent<Unit?>()
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) { NotificationRepository.init(appContext) }
+    }
 
     fun selectedApp(appModel: AppModel, flag: Int) {
         if (appModel is AppModel.PrivateSpaceHeader) return
@@ -515,6 +527,46 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             isPrivateSpaceToggling = false
             e.printStackTrace()
         }
+    }
+
+    fun getNotificationAppList() {
+        viewModelScope.launch {
+            notificationApps.value = withContext(Dispatchers.IO) {
+                NotificationRepository.init(appContext)
+                getNotificationApps(
+                    appContext,
+                    prefs,
+                    importantApps = NotificationRepository.importantApps.value,
+                    extraPackages = NotificationRepository.inbox.value.map { it.packageName }.toSet()
+                )
+            }
+        }
+    }
+
+    fun setImportantApp(packageName: String, important: Boolean) =
+        NotificationRepository.setImportant(packageName, important)
+
+    fun openFilteredNotification(notification: FilteredNotification) {
+        viewModelScope.launch {
+            val opened = withContext(Dispatchers.IO) {
+                val contentIntent = NotificationRepository.getInboxIntent(notification.id)
+                openNotification(appContext, contentIntent, notification.packageName, notification.user)
+                    .also { opened -> if (opened) NotificationRepository.removeFromInbox(notification.id) }
+            }
+            if (!opened) appContext.showToast(R.string.unable_to_open_app)
+        }
+    }
+
+    fun openActiveNotification(notification: ActiveNotification) {
+        val contentIntent = NotificationRepository.getActiveIntent(notification.key)
+        if (!openNotification(appContext, contentIntent, notification.packageName, notification.user))
+            appContext.showToast(R.string.unable_to_open_app)
+        else if (notification.isAutoCancel)
+            NotificationRepository.requestDismiss(notification.key)
+    }
+
+    fun clearFilteredNotifications() {
+        viewModelScope.launch(Dispatchers.IO) { NotificationRepository.clearInbox() }
     }
 
     fun setDefaultClockApp() {
