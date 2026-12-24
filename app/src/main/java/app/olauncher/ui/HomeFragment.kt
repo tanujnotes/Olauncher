@@ -19,15 +19,22 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
+import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import app.olauncher.MainViewModel
 import app.olauncher.R
+import app.olauncher.data.ActiveNotification
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
+import app.olauncher.data.NotificationRepository
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.appUsagePermissionGranted
@@ -35,6 +42,7 @@ import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getChangedAppTheme
 import app.olauncher.helper.getUserHandleFromString
+import app.olauncher.helper.isNotificationAccessGranted
 import app.olauncher.helper.isPackageInstalled
 import app.olauncher.helper.openAlarmApp
 import app.olauncher.helper.openCalendar
@@ -44,6 +52,7 @@ import app.olauncher.helper.setPlainWallpaperByTheme
 import app.olauncher.helper.showToast
 import app.olauncher.listener.OnSwipeTouchListener
 import app.olauncher.listener.ViewSwipeTouchListener
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -75,10 +84,15 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         setHomeAlignment(prefs.homeAlignment)
         initSwipeTouchListener()
         initClickListeners()
+        // Posted, as rows can't be resized while they are being laid out
+        binding.homeAppsLayout.addOnLayoutChangeListener { layout, _, _, _, _, _, _, _, _ ->
+            layout.post { fitHomeRows() }
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        populateNotificationsVisibility()
         populateHomeScreen(false)
         viewModel.isOlauncherDefault()
         if (prefs.showStatusBar) showStatusBar()
@@ -94,6 +108,9 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             R.id.date -> openCalendarApp()
             R.id.setDefaultLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.tvScreenTime -> openScreenTimeDigitalWellbeing()
+            R.id.notifications -> showNotifications()
+            R.id.importantNotification ->
+                NotificationRepository.activeImportant.value.firstOrNull()?.let { viewModel.openActiveNotification(it) }
 
             else -> {
                 try { // Launch app
@@ -203,6 +220,12 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         viewModel.screenTimeValue.observe(viewLifecycleOwner) {
             it?.let { binding.tvScreenTime.text = it }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { NotificationRepository.inbox.collect { populateFilteredCount(it.size) } }
+                launch { NotificationRepository.activeImportant.collect { populateImportantNotification(it) } }
+            }
+        }
         // Home button for recents feature disabled
         // viewModel.showRecentApps.observe(viewLifecycleOwner) {
         //     binding.recents.performClick()
@@ -220,6 +243,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.homeApp6.setOnTouchListener(getViewSwipeTouchListener(context, binding.homeApp6))
         binding.homeApp7.setOnTouchListener(getViewSwipeTouchListener(context, binding.homeApp7))
         binding.homeApp8.setOnTouchListener(getViewSwipeTouchListener(context, binding.homeApp8))
+        //noinspection ClickableViewAccessibility
+        binding.importantNotification.setOnTouchListener(getViewSwipeTouchListener(context, binding.importantNotification))
+        //noinspection ClickableViewAccessibility
+        binding.notifications.setOnTouchListener(getViewSwipeTouchListener(context, binding.notifications))
     }
 
     private fun initClickListeners() {
@@ -244,6 +271,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.homeApp6.setOnClickListener(this)
         binding.homeApp7.setOnClickListener(this)
         binding.homeApp8.setOnClickListener(this)
+        binding.importantNotification.setOnClickListener(this)
+        binding.notifications.setOnClickListener(this)
         binding.homeApp1.setOnLongClickListener(this)
         binding.homeApp2.setOnLongClickListener(this)
         binding.homeApp3.setOnLongClickListener(this)
@@ -268,6 +297,26 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.homeApp8.gravity = horizontalGravity
     }
 
+    // With many home apps the last rows would be cut off on short screens, so tighten the spacing to fit.
+    // Without the notifications row the default spacing is used
+    private fun fitHomeRows() {
+        val layout = _binding?.homeAppsLayout ?: return
+        val rows = layout.children.filterIsInstance<TextView>().filter { it.isVisible }.toList()
+        if (rows.isEmpty() || layout.height == 0) return
+        val space = layout.height - layout.paddingTop - layout.paddingBottom
+        val textHeight = rows.sumOf { it.layout?.height ?: 0 }
+        val available =
+            if (binding.notifications.isVisible) ((space - textHeight) / (2 * rows.size)).coerceAtLeast(0)
+            else Int.MAX_VALUE
+        rows.forEach {
+            val preferred =
+                if (it.id == R.id.importantNotification) 8.dpToPx()
+                else resources.getDimensionPixelSize(R.dimen.home_app_padding_vertical)
+            val padding = minOf(preferred, available)
+            if (it.paddingTop != padding) it.updatePadding(top = padding, bottom = padding)
+        }
+    }
+
     private fun populateDateTime() {
         binding.dateTimeLayout.isVisible = prefs.dateTimeVisibility != Constants.DateTime.OFF
         binding.clock.isVisible = Constants.DateTime.isTimeVisible(prefs.dateTimeVisibility)
@@ -284,6 +333,28 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 dateText = getString(R.string.day_battery, dateText, battery)
         }
         binding.date.text = dateText.replace(".,", ",")
+    }
+
+    // Home stays as it is for those who haven't turned the feature on in settings
+    private fun populateNotificationsVisibility() {
+        binding.notifications.isVisible = requireContext().isNotificationAccessGranted()
+        populateImportantNotification(NotificationRepository.activeImportant.value)
+    }
+
+    private fun populateFilteredCount(count: Int) {
+        binding.notifications.text =
+            if (count > 0) getString(R.string.filtered_count, count) else getString(R.string.notifications)
+    }
+
+    // One line for the latest important notification, plus how many more there are
+    private fun populateImportantNotification(notifications: List<ActiveNotification>) {
+        val latest = notifications.firstOrNull()
+        binding.importantNotification.isVisible = latest != null && binding.notifications.isVisible
+        if (latest == null) return
+        val summary = if (latest.title.isBlank() || latest.title == latest.appName) latest.appName
+        else getString(R.string.notification_summary, latest.appName, latest.title)
+        binding.importantNotification.text = if (notifications.size == 1) summary
+        else getString(R.string.notification_summary_more, summary, notifications.size - 1)
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -551,6 +622,14 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                     Constants.Key.RENAME to rename
                 )
             )
+            e.printStackTrace()
+        }
+    }
+
+    private fun showNotifications() {
+        try {
+            findNavController().navigate(R.id.action_mainFragment_to_notificationsFragment)
+        } catch (e: Exception) {
             e.printStackTrace()
         }
     }

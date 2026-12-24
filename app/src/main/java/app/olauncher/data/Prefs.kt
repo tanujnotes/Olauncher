@@ -42,6 +42,9 @@ class Prefs(context: Context) {
     private val SCREEN_TIME_LAST_UPDATED = "SCREEN_TIME_LAST_UPDATED"
     private val LAUNCHER_RESTART_TIMESTAMP = "LAUNCHER_RECREATE_TIMESTAMP"
     private val SHOWN_ON_DAY_OF_YEAR = "SHOWN_ON_DAY_OF_YEAR"
+    private val IMPORTANT_APPS = "IMPORTANT_APPS"
+    private val IMPORTANT_APPS_INITIALIZED = "IMPORTANT_APPS_INITIALIZED"
+    private val IMPORTANT_DIALER = "IMPORTANT_DIALER"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -159,6 +162,18 @@ class Prefs(context: Context) {
     var dailyWallpaperUrl: String
         get() = prefs.getString(DAILY_WALLPAPER_URL, "").toString()
         set(value) = prefs.edit { putString(DAILY_WALLPAPER_URL, value).apply() }
+
+    var importantApps: Set<String>
+        get() = prefs.getStringSet(IMPORTANT_APPS, emptySet())?.toSet().orEmpty()
+        set(value) = prefs.edit { putStringSet(IMPORTANT_APPS, value) }
+
+    var importantAppsInitialized: Boolean
+        get() = prefs.getBoolean(IMPORTANT_APPS_INITIALIZED, false)
+        set(value) = prefs.edit { putBoolean(IMPORTANT_APPS_INITIALIZED, value) }
+
+    var importantDialer: String
+        get() = prefs.getString(IMPORTANT_DIALER, "").toString()
+        set(value) = prefs.edit { putString(IMPORTANT_DIALER, value) }
 
     var homeAppsNum: Int
         get() = prefs.getInt(HOME_APPS_NUM, 4)

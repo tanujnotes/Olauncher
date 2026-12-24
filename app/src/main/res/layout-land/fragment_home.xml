@@ -179,6 +179,31 @@
             android:visibility="gone"
             tools:visibility="visible" />
 
+        <TextView
+            android:id="@+id/notifications"
+            style="@style/TextLarge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:maxLines="1"
+            android:paddingVertical="@dimen/home_app_padding_vertical"
+            android:text="@string/notifications"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/importantNotification"
+            style="@style/TextSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:maxLines="1"
+            android:paddingVertical="8dp"
+            android:visibility="gone"
+            tools:text="WhatsApp: Asha  +2"
+            tools:visibility="visible" />
+
     </LinearLayout>
 
     <TextView

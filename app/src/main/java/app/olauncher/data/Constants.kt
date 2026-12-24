@@ -53,6 +53,25 @@ object Constants {
         "com.miui.clock", //Xiaomi Clock
     )
 
+    // Notifications from these apps are not filtered, along with the default dialer
+    val DEFAULT_IMPORTANT_APPS = arrayOf(
+        "com.google.android.dialer", //Google Phone
+        "com.samsung.android.dialer", //Samsung Phone
+        "com.android.dialer", //AOSP Phone
+        "com.android.incallui", //In-call screen
+        "com.whatsapp", //WhatsApp
+        "com.whatsapp.w4b", //WhatsApp Business
+        "com.google.android.apps.bard", //Google Gemini
+        "com.google.android.calendar", //Google Calendar
+        "com.samsung.android.calendar", //Samsung Calendar
+        "com.google.android.gm", //Gmail
+        "com.google.android.apps.tasks", //Google Tasks
+    )
+    const val MAX_FILTERED_NOTIFICATIONS = 150
+    const val MAX_NOTIFICATION_TITLE_LENGTH = 500
+    const val MAX_NOTIFICATION_TEXT_LENGTH = 20_000
+    const val NOTIFICATION_DISMISS_DELAY_MS = 300L
+
     const val WALL_TYPE_LIGHT = "light"
     const val WALL_TYPE_DARK = "dark"
 
