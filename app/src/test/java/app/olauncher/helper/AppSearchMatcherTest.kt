@@ -6,6 +6,13 @@ import org.junit.Test
 
 class AppSearchMatcherTest {
     @Test
+    fun `curly apostrophes match straight apostrophes in either direction`() {
+        assertTrue(appLabelMatches("Sam’s App", "sam's app"))
+        assertTrue(appLabelMatches("Sam's App", "sam’s app"))
+        assertFalse(appLabelMatches("Camera", "’"))
+    }
+
+    @Test
     fun `exact case-insensitive substring matches`() {
         assertTrue(appLabelMatches("Camera", "cam"))
         assertTrue(appLabelMatches("Camera", "CAMERA"))
