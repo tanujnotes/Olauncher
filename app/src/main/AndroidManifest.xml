@@ -30,6 +30,13 @@
         android:theme="@style/AppTheme"
         tools:ignore="UnusedAttribute">
 
+        <!-- Every read is restricted to verified Pro Launcher callers in SetupProvider.call. -->
+        <provider
+            android:name=".data.SetupProvider"
+            android:authorities="${applicationId}.setup"
+            android:exported="true"
+            android:grantUriPermissions="false" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="uiMode"
