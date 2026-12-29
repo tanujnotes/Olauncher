@@ -69,6 +69,16 @@
                     android:text="@string/set_as_default_launcher" />
 
                 <TextView
+                    android:id="@+id/moreFeatures"
+                    style="@style/TextSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/more_features" />
+
+                <TextView
                     android:id="@+id/aboutOlauncher"
                     style="@style/TextSmall"
                     android:layout_width="wrap_content"
@@ -79,16 +89,6 @@
                     android:drawablePadding="8dp"
                     android:gravity="center"
                     android:text="@string/about_olauncher" />
-
-                <TextView
-                    android:id="@+id/moreFeatures"
-                    style="@style/TextSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/more_features" />
 
             </LinearLayout>
 
