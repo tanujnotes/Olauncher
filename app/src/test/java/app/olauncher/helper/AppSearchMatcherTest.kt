@@ -39,6 +39,14 @@ class AppSearchMatcherTest {
     }
 
     @Test
+    fun `curly and straight apostrophes match in either direction`() {
+        assertTrue(appLabelMatches("Sam’s App", "sam's app"))
+        assertTrue(appLabelMatches("Sam's App", "sam’s app"))
+        assertTrue(appLabelMatches("Sam’s App", "sams app"))
+        assertFalse(appLabelMatches("Camera", "’"))
+    }
+
+    @Test
     fun `blank query matches everything, via plain substring semantics`() {
         // String.contains("") is always true — this mirrors the pre-existing behaviour
         // exactly (not a new edge case introduced by extracting this function). The
