@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Filter
-import android.widget.Filterable
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -38,7 +37,7 @@ class AppDrawerAdapter(
     privateSpaceLabel: String,
     private val privateSpaceToggleListener: (Boolean) -> Unit,
     private val privateSpaceSettingsListener: () -> Unit = {},
-) : ListAdapter<AppModel, RecyclerView.ViewHolder>(DIFF_CALLBACK), Filterable {
+) : ListAdapter<AppModel, RecyclerView.ViewHolder>(DIFF_CALLBACK) {
 
     companion object {
         const val VIEW_TYPE_APP = 0
@@ -63,10 +62,9 @@ class AppDrawerAdapter(
         }
     }
 
-    private var autoLaunchedQuery: String? = null
+    private val search = DrawerSearch()
     private val privateSpaceLabels = listOf(privateSpaceLabel, "Private space")
     private var privateUnlockOffered = false
-    var allowAutoLaunch = true
     private val appFilter = createAppFilter()
     private val myUserHandle = android.os.Process.myUserHandle()
 
@@ -133,7 +131,13 @@ class AppDrawerAdapter(
         }
     }
 
-    override fun getFilter(): Filter = this.appFilter
+    fun onQueryChanged(query: String, allowAutoLaunch: Boolean) {
+        if (query.isBlank()) privateUnlockOffered = false
+        search.changeQuery(query, allowAutoLaunch && flag == Constants.FLAG_LAUNCH_APP)
+        appFilter.filter(query)
+    }
+
+    fun cancelAutoLaunch() = search.cancelAutoLaunch()
 
     private fun filterRows(rows: List<AppModel>, query: CharSequence?): List<AppModel> {
         val index = rows.indexOfFirst { it is AppModel.PrivateSpaceHeader }
@@ -150,30 +154,27 @@ class AppDrawerAdapter(
         return matches.filterNot { it.user == header.user } + rows.subList(index, rows.lastIndex)
     }
 
+    private class Matches(val source: List<AppModel>, val rows: List<AppModel>)
+
     private fun createAppFilter(): Filter {
         return object : Filter() {
             override fun performFiltering(charSearch: CharSequence?): FilterResults {
-                return FilterResults().apply { values = filterRows(appsList, charSearch) }
+                val source = appsList
+                return FilterResults().apply { values = Matches(source, filterRows(source, charSearch)) }
             }
 
-            @Suppress("UNCHECKED_CAST")
             override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
-                results?.values?.let {
-                    submitList(it as List<AppModel>) {
-                        autoLaunch(constraint?.toString())
-                    }
+                val matches = results?.values as? Matches ?: return
+                val query = constraint.toString()
+                if (matches.source !== appsList || query != search.query) return
+                submitList(matches.rows) {
+                    if (matches.source === appsList && search.consumeAutoLaunch(query)) autoLaunch()
                 }
             }
         }
     }
 
-    private fun autoLaunch(query: String?) {
-        if (query.isNullOrBlank()) privateUnlockOffered = false
-        // App list refreshes re-run the current query, so launch only once until it changes
-        if (query == autoLaunchedQuery) return
-        autoLaunchedQuery = null
-        if (!allowAutoLaunch || flag != Constants.FLAG_LAUNCH_APP) return
-        if (query.isNullOrBlank() || query.startsWith(" ") || query.startsWith("!")) return
+    private fun autoLaunch() {
         val app = currentList.singleOrNull() ?: return
         if (app is AppModel.PrivateSpaceHeader) {
             if (app.isLocked && !privateUnlockOffered) {
@@ -183,7 +184,6 @@ class AppDrawerAdapter(
             return
         }
         if (app.appPackage.isEmpty()) return
-        autoLaunchedQuery = query
         try {
             appClickListener(app)
         } catch (e: Exception) {
@@ -191,7 +191,7 @@ class AppDrawerAdapter(
         }
     }
 
-    fun setAppList(apps: List<AppModel>, query: CharSequence) {
+    fun setAppList(apps: List<AppModel>) {
         // Keep submitted lists immutable while DiffUtil compares them. The last row adds padding.
         appsList = apps + AppModel.App(
             appLabel = "",
@@ -200,7 +200,7 @@ class AppDrawerAdapter(
             activityClassName = "",
             user = myUserHandle
         )
-        appFilter.filter(query)
+        appFilter.filter(search.query)
     }
 
     fun launchFirstInList() {

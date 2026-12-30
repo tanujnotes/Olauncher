@@ -1,6 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <!-- The starting window follows Android. MainActivity selects a fixed theme before inflation. -->
+    <style name="AppTheme" parent="LauncherLight" />
+
+    <style name="LauncherLight" parent="Theme.AppCompat.Light.NoActionBar">
 
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
@@ -42,6 +45,59 @@
         <item name="primaryShadeColor">@color/blackInverseTrans10</item>
         <item name="primaryShadeDarkColor">@color/blackInverseTrans25</item>
         <item name="dialogShadeColor">@color/blackInverseTrans50</item>
+
+        <item name="mainFontFamily">sans-serif-light</item>
+
+        <!-- Popup menus and dialogs used by settings -->
+        <item name="popupMenuStyle">@style/OlPopupMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/OlPopupMenuText</item>
+        <item name="textAppearanceSmallPopupMenu">@style/OlPopupMenuText</item>
+        <item name="alertDialogTheme">@style/OlAlertDialog</item>
+
+    </style>
+
+    <style name="LauncherDark" parent="Theme.AppCompat.NoActionBar">
+
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges
+        </item>
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:colorEdgeEffect">@android:color/transparent</item>
+
+        <item name="android:fitsSystemWindows">false</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@style/WindowAnimationTransition</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!--        <item name="android:enforceStatusBarContrast">false</item>-->
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
+        <!--        <item name="android:windowTranslucentStatus">false</item>-->
+        <!--        <item name="android:windowTranslucentNavigation">true</item>-->
+
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorPrimaryDark">@android:color/darker_gray</item>
+        <item name="colorAccent">@color/white</item>
+
+        <item name="primaryColor">@color/white</item>
+        <item name="primaryInverseColor">@color/whiteInverse</item>
+        <item name="primaryTextShadowColor">@color/whiteInverseTrans50</item>
+        <item name="primaryColorTrans50">@color/whiteTrans50</item>
+        <item name="primaryColorTrans80">@color/whiteTrans80</item>
+        <item name="primaryColorInverseTrans50">@color/whiteInverseTrans50</item>
+        <item name="primaryColorInverseTrans80">@color/whiteInverseTrans80</item>
+        <item name="primaryColorInverseTrans90">@color/whiteInverseTrans90</item>
+        <item name="primaryShadeColor">@color/whiteInverseTrans10</item>
+        <item name="primaryShadeDarkColor">@color/whiteInverseTrans25</item>
+        <item name="dialogShadeColor">@color/whiteInverseTrans50</item>
 
         <item name="mainFontFamily">sans-serif-light</item>
 
