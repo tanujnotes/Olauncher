@@ -14,10 +14,16 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+import android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
+import android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+import android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+import android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
@@ -47,12 +53,13 @@ import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
 
+    private val openDrawerAction = "${BuildConfig.APPLICATION_ID}.action.OPEN_APP_DRAWER"
+    private var openDrawerOnResume = false
     private lateinit var prefs: Prefs
     private lateinit var navController: NavController
     private lateinit var viewModel: MainViewModel
     private lateinit var binding: ActivityMainBinding
     private var darkTheme = false
-    private var isResumed = false
     private var profileReceiver: BroadcastReceiver? = null
     private var wallpaperReceiver: BroadcastReceiver? = null
     private var launcherAppsCallback: LauncherApps.Callback? = null
@@ -78,6 +85,15 @@ class MainActivity : AppCompatActivity() {
         darkTheme = usesDarkTheme(prefs.appTheme, resources.configuration.uiMode)
         setTheme(if (darkTheme) R.style.LauncherDark else R.style.LauncherLight)
         super.onCreate(savedInstanceState)
+        // Keep the wallpaper behind the status bar when the IME appears. The drawer
+        // handles keyboard insets itself, including scrolling the rename field into view.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.setSoftInputMode(SOFT_INPUT_STATE_ALWAYS_HIDDEN or SOFT_INPUT_ADJUST_NOTHING)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(FLAG_LAYOUT_NO_LIMITS or FLAG_TRANSLUCENT_STATUS or FLAG_TRANSLUCENT_NAVIGATION)
+        }
         if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
         if (isEinkDisplay() || isSystemAnimationsDisabled()) theme.applyStyle(R.style.NoAnimationOverlay, true)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -87,6 +103,7 @@ class MainActivity : AppCompatActivity() {
 
         navController = this.findNavController(R.id.nav_host_fragment)
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        openDrawerOnResume = savedInstanceState == null && intent.action == openDrawerAction
 
         val onBackPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -109,8 +126,6 @@ class MainActivity : AppCompatActivity() {
         viewModel.getAppList()
         registerShortcutCallback()
         setupOrientation()
-
-        window.addFlags(FLAG_LAYOUT_NO_LIMITS)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             profileReceiver = object : BroadcastReceiver() {
@@ -147,7 +162,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (prefs.launcherRestartTimestamp.hasBeenHours(4)) {
+        if (!openDrawerOnResume && prefs.launcherRestartTimestamp.hasBeenHours(4)) {
             prefs.launcherRestartTimestamp = System.currentTimeMillis()
             cacheDir.deleteRecursively()
             recreate()
@@ -156,7 +171,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        isResumed = true
         viewModel.isPrivateSpaceToggling = false
         viewModel.getAppList()
     }
@@ -164,20 +178,24 @@ class MainActivity : AppCompatActivity() {
     private fun registerShortcutCallback() {
         val launcherApps = getSystemService(LauncherApps::class.java)
         launcherAppsCallback = object : LauncherApps.Callback() {
-            override fun onPackageRemoved(packageName: String, user: android.os.UserHandle) = Unit
-            override fun onPackageAdded(packageName: String, user: android.os.UserHandle) = Unit
-            override fun onPackageChanged(packageName: String, user: android.os.UserHandle) = Unit
+            private fun refreshHiddenApps() {
+                if (viewModel.hiddenApps.hasActiveObservers()) viewModel.getHiddenApps()
+            }
+
+            override fun onPackageRemoved(packageName: String, user: android.os.UserHandle) = refreshHiddenApps()
+            override fun onPackageAdded(packageName: String, user: android.os.UserHandle) = refreshHiddenApps()
+            override fun onPackageChanged(packageName: String, user: android.os.UserHandle) = refreshHiddenApps()
             override fun onPackagesAvailable(
                 packageNames: Array<out String>,
                 user: android.os.UserHandle,
                 replacing: Boolean,
-            ) = Unit
+            ) = refreshHiddenApps()
 
             override fun onPackagesUnavailable(
                 packageNames: Array<out String>,
                 user: android.os.UserHandle,
                 replacing: Boolean,
-            ) = Unit
+            ) = refreshHiddenApps()
 
             override fun onShortcutsChanged(
                 packageName: String,
@@ -191,7 +209,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        isResumed = false
         backToHomeScreen()
         super.onStop()
     }
@@ -202,12 +219,38 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onNewIntent(intent: Intent?) {
-        // Home button for recents feature disabled
-        // val alreadyHome = navController.currentDestination?.id == R.id.mainFragment
-        backToHomeScreen()
-        // if (alreadyHome && isResumed && prefs.homeButtonShowRecents)
-        //     viewModel.showRecentApps.call()
         super.onNewIntent(intent)
+        openDrawerOnResume = intent?.action == openDrawerAction && !viewModel.isPrivateSpaceToggling
+        if (!openDrawerOnResume) backToHomeScreen()
+    }
+
+    override fun onResumeFragments() {
+        super.onResumeFragments()
+        if (!openDrawerOnResume) return
+        openDrawerOnResume = false
+        val entry = navController.currentBackStackEntry
+        // A picker or Hidden Apps uses the same destination as the normal drawer.
+        val flag = entry?.arguments?.getInt(Constants.Key.FLAG, Constants.FLAG_LAUNCH_APP)
+            ?: Constants.FLAG_LAUNCH_APP
+        if (entry?.destination?.id == R.id.appListFragment && flag == Constants.FLAG_LAUNCH_APP) return
+        backToHomeScreen()
+        openAppDrawer()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_MENU && navController.currentDestination?.id == R.id.mainFragment) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                viewModel.getAppList()
+                openAppDrawer()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun openAppDrawer() {
+        if (navController.currentDestination?.id != R.id.mainFragment) return
+        navController.navigate(R.id.action_mainFragment_to_appListFragment)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

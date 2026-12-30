@@ -221,7 +221,7 @@ class AppDrawerFragment : BaseFragment() {
                     findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
                 }
                 viewModel.getAppList()
-                viewModel.getHiddenApps()
+                if (flag == Constants.FLAG_HIDDEN_APPS && newSet.isNotEmpty()) viewModel.getHiddenApps()
             },
             appRenameListener = { appModel, renameLabel ->
                 val identifier = when (appModel) {
@@ -296,9 +296,13 @@ class AppDrawerFragment : BaseFragment() {
         viewModel.firstOpen.observe(viewLifecycleOwner) {
         }
         if (flag == Constants.FLAG_HIDDEN_APPS) {
-            viewModel.hiddenApps.observe(viewLifecycleOwner) {
-                it?.let {
-                    adapter.setAppList(it)
+            viewModel.getHiddenApps()
+            viewModel.hiddenApps.observe(viewLifecycleOwner) { apps ->
+                if (apps == null) return@observe
+                if (apps.isEmpty()) {
+                    if (closeDrawer()) requireContext().showToast(getString(R.string.no_hidden_apps))
+                } else {
+                    adapter.setAppList(apps)
                 }
             }
         } else {
