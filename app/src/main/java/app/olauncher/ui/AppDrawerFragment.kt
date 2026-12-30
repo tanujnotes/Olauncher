@@ -74,8 +74,8 @@ class AppDrawerFragment : BaseFragment() {
         }
 
         initViews()
-        initSearch()
         initAdapter()
+        initSearch()
         initObservers()
         initClickListeners()
     }
@@ -95,8 +95,11 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     private fun initSearch() {
+        if (flag == Constants.FLAG_LAUNCH_APP) binding.search.isSaveFromParentEnabled = false
         binding.search.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
+                if (!isResumed || findNavController().currentDestination?.id != R.id.appListFragment) return true
+                adapter.cancelAutoLaunch()
                 if (query?.startsWith("!") == true)
                     requireContext().openUrl(Constants.URL_DUCK_SEARCH + query.replace(" ", "%20"))
                 else if (adapter.itemCount == 0)
@@ -108,8 +111,7 @@ class AppDrawerFragment : BaseFragment() {
 
             override fun onQueryTextChange(newText: String): Boolean {
                 try {
-                    adapter.allowAutoLaunch = !isSearchComposing()
-                    adapter.filter.filter(newText)
+                    adapter.onQueryChanged(newText, isResumed && !isSearchComposing())
                     binding.appRename.visibility =
                         if (canRename && newText.isNotBlank()) View.VISIBLE else View.GONE
                     return true
@@ -153,11 +155,16 @@ class AppDrawerFragment : BaseFragment() {
             flag,
             prefs.appLabelAlignment,
             appClickListener = { appModel ->
-                viewModel.selectedApp(appModel, flag)
-                if (flag == Constants.FLAG_LAUNCH_APP || flag == Constants.FLAG_HIDDEN_APPS)
+                if (!isResumed || findNavController().currentDestination?.id != R.id.appListFragment)
+                    return@AppDrawerAdapter
+                if (flag == Constants.FLAG_LAUNCH_APP || flag == Constants.FLAG_HIDDEN_APPS) {
+                    binding.search.setQuery("", false)
                     findNavController().popBackStack(R.id.mainFragment, false)
-                else
+                    viewModel.selectedApp(appModel, flag)
+                } else {
+                    viewModel.selectedApp(appModel, flag)
                     closeDrawer()
+                }
             },
             appInfoListener = {
                 openAppInfo(
@@ -291,7 +298,7 @@ class AppDrawerFragment : BaseFragment() {
         if (flag == Constants.FLAG_HIDDEN_APPS) {
             viewModel.hiddenApps.observe(viewLifecycleOwner) {
                 it?.let {
-                    adapter.setAppList(it, binding.search.query)
+                    adapter.setAppList(it)
                 }
             }
         } else {
@@ -310,7 +317,7 @@ class AppDrawerFragment : BaseFragment() {
     private fun updateCombinedAppList() {
         val apps = currentAppList ?: return
         val rows = if (flag == Constants.FLAG_LAUNCH_APP) viewModel.privateSpaceRows.value else null
-        adapter.setAppList(if (rows.isNullOrEmpty()) apps else apps + rows, binding.search.query)
+        adapter.setAppList(if (rows.isNullOrEmpty()) apps else apps + rows)
     }
 
     private fun initClickListeners() {
@@ -378,6 +385,11 @@ class AppDrawerFragment : BaseFragment() {
         super.onStart()
         cachedIsCjkKeyboard = null
         binding.search.showKeyboard(prefs.autoShowKeyboard)
+    }
+
+    override fun onPause() {
+        adapter.cancelAutoLaunch()
+        super.onPause()
     }
 
     override fun onStop() {
