@@ -3,7 +3,7 @@ package app.olauncher.helper
 import java.text.Normalizer
 
 private val diacriticsRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
-private val separatorsRegex = Regex("[-_+,.`'\\s\\p{Z}]")
+private val separatorsRegex = Regex("[-_+,.`'\u2019\\s\\p{Z}]")
 
 /**
  * True if [appLabel] matches [query] for the app-drawer search: either a plain
