@@ -1,4 +1,4 @@
-name: Build debug APK
+name: Build signed APK
 on:
   workflow_dispatch:
   push:
@@ -12,9 +12,23 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "KEYSTORE_BASE64 secret is not set" >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace
       - uses: actions/upload-artifact@v7
         with:
-          name: olauncher-peter-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: olauncher-peter-apk
+          path: app/build/outputs/apk/release/app-release.apk
