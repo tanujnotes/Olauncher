@@ -52,12 +52,13 @@ import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
 
+    private val openDrawerAction = "${BuildConfig.APPLICATION_ID}.action.OPEN_APP_DRAWER"
+    private var openDrawerOnResume = false
     private lateinit var prefs: Prefs
     private lateinit var navController: NavController
     private lateinit var viewModel: MainViewModel
     private lateinit var binding: ActivityMainBinding
     private var darkTheme = false
-    private var isResumed = false
     private var profileReceiver: BroadcastReceiver? = null
     private var wallpaperReceiver: BroadcastReceiver? = null
     private var launcherAppsCallback: LauncherApps.Callback? = null
@@ -101,6 +102,7 @@ class MainActivity : AppCompatActivity() {
 
         navController = this.findNavController(R.id.nav_host_fragment)
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+        openDrawerOnResume = savedInstanceState == null && intent.action == openDrawerAction
 
         val onBackPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -159,7 +161,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (prefs.launcherRestartTimestamp.hasBeenHours(4)) {
+        if (!openDrawerOnResume && prefs.launcherRestartTimestamp.hasBeenHours(4)) {
             prefs.launcherRestartTimestamp = System.currentTimeMillis()
             cacheDir.deleteRecursively()
             recreate()
@@ -168,7 +170,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        isResumed = true
         viewModel.isPrivateSpaceToggling = false
         viewModel.getAppList()
     }
@@ -207,7 +208,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        isResumed = false
         backToHomeScreen()
         super.onStop()
     }
@@ -218,12 +218,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onNewIntent(intent: Intent?) {
-        // Home button for recents feature disabled
-        // val alreadyHome = navController.currentDestination?.id == R.id.mainFragment
-        backToHomeScreen()
-        // if (alreadyHome && isResumed && prefs.homeButtonShowRecents)
-        //     viewModel.showRecentApps.call()
         super.onNewIntent(intent)
+        openDrawerOnResume = intent?.action == openDrawerAction && !viewModel.isPrivateSpaceToggling
+        if (!openDrawerOnResume) backToHomeScreen()
+    }
+
+    override fun onResumeFragments() {
+        super.onResumeFragments()
+        if (!openDrawerOnResume) return
+        openDrawerOnResume = false
+        val entry = navController.currentBackStackEntry
+        // A picker or Hidden Apps uses the same destination as the normal drawer.
+        val flag = entry?.arguments?.getInt(Constants.Key.FLAG, Constants.FLAG_LAUNCH_APP)
+            ?: Constants.FLAG_LAUNCH_APP
+        if (entry?.destination?.id == R.id.appListFragment && flag == Constants.FLAG_LAUNCH_APP) return
+        backToHomeScreen()
+        openAppDrawer()
+    }
+
+    private fun openAppDrawer() {
+        if (navController.currentDestination?.id != R.id.mainFragment) return
+        navController.navigate(R.id.action_mainFragment_to_appListFragment)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
