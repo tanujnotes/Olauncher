@@ -1,5 +1,6 @@
 package app.olauncher
 
+import android.app.ActivityOptions
 import android.app.Application
 import android.content.ComponentName
 import android.content.Context
@@ -29,6 +30,7 @@ import app.olauncher.helper.getPrivateSpaceUserHandle
 import app.olauncher.helper.hasBeenMinutes
 import app.olauncher.helper.isOlauncherDefault
 import app.olauncher.helper.isPackageInstalled
+import app.olauncher.helper.isPrivateSpaceHiddenWhenLocked
 import app.olauncher.helper.isPrivateSpaceLocked
 import app.olauncher.helper.showToast
 import app.olauncher.helper.usageStats.EventLogWrapper
@@ -56,9 +58,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val screenTimeValue = MutableLiveData<String>()
     private var screenTimeJob: Job? = null
 
-    val privateSpaceApps = MutableLiveData<List<AppModel>?>()
-    val privateSpaceLocked = MutableLiveData<Boolean>()
-    val privateSpaceAvailable = MutableLiveData<Boolean>()
+    // Publish the header and its apps together so locking never leaves stale app rows.
+    val privateSpaceRows = MutableLiveData<List<AppModel>>()
+    private var privateSpaceJob: Job? = null
 
     // Suppress backToHomeScreen during Private Space lock/unlock auth
     var isPrivateSpaceToggling = false
@@ -474,21 +476,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getPrivateSpaceAppList() {
-        viewModelScope.launch {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        privateSpaceJob?.cancel()
+        privateSpaceJob = viewModelScope.launch {
             val handle = getPrivateSpaceUserHandle(appContext)
-            privateSpaceAvailable.value = handle != null
-            if (handle != null) {
-                privateSpaceLocked.value = isPrivateSpaceLocked(appContext, handle)
-                privateSpaceApps.value = getPrivateSpaceApps(appContext, prefs)
-            } else {
-                privateSpaceLocked.value = true
-                privateSpaceApps.value = emptyList()
+            if (handle == null) {
+                privateSpaceRows.value = emptyList()
+                return@launch
             }
+            val locked = isPrivateSpaceLocked(appContext, handle)
+            val header = AppModel.PrivateSpaceHeader(
+                isLocked = locked,
+                hiddenUntilSearched = locked && isPrivateSpaceHiddenWhenLocked(appContext, handle),
+                user = handle
+            )
+            privateSpaceRows.value = if (locked) listOf(header)
+            else listOf(header) + getPrivateSpaceApps(appContext, prefs, handle)
         }
     }
 
     fun openPrivateSpaceSettings() {
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                appContext.getSystemService(LauncherApps::class.java).privateSpaceSettingsIntent?.let { sender ->
+                    val options = ActivityOptions.makeBasic()
+                        .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE)
+                    appContext.startIntentSender(sender, null, 0, 0, 0, options.toBundle())
+                    return
+                }
+            }
             val intent = Intent("android.settings.PRIVATE_SPACE_SETTINGS")
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             appContext.startActivity(intent)
@@ -503,14 +519,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun togglePrivateSpaceLock() {
+    fun setPrivateSpaceLocked(locked: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         val handle = getPrivateSpaceUserHandle(appContext) ?: return
         try {
-            isPrivateSpaceToggling = true
             val userManager = appContext.getSystemService(Context.USER_SERVICE) as UserManager
-            val currentlyLocked = userManager.isQuietModeEnabled(handle)
-            userManager.requestQuietModeEnabled(!currentlyLocked, handle)
+            isPrivateSpaceToggling = !locked
+            if (userManager.requestQuietModeEnabled(locked, handle)) {
+                isPrivateSpaceToggling = false
+                getPrivateSpaceAppList()
+            }
         } catch (e: Exception) {
             isPrivateSpaceToggling = false
             e.printStackTrace()

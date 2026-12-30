@@ -25,6 +25,7 @@ import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isSystemApp
+import app.olauncher.helper.matchesPrivateSpaceLabel
 
 class AppDrawerAdapter(
     private var flag: Int,
@@ -34,7 +35,8 @@ class AppDrawerAdapter(
     private val appDeleteListener: (AppModel) -> Unit,
     private val appHideListener: (AppModel) -> Unit,
     private val appRenameListener: (AppModel, String) -> Unit,
-    private val privateSpaceToggleListener: () -> Unit = {},
+    privateSpaceLabel: String,
+    private val privateSpaceToggleListener: (Boolean) -> Unit,
     private val privateSpaceSettingsListener: () -> Unit = {},
 ) : ListAdapter<AppModel, RecyclerView.ViewHolder>(DIFF_CALLBACK), Filterable {
 
@@ -62,6 +64,8 @@ class AppDrawerAdapter(
     }
 
     private var autoLaunchedQuery: String? = null
+    private val privateSpaceLabels = listOf(privateSpaceLabel, "Private space")
+    private var privateUnlockOffered = false
     var allowAutoLaunch = true
     private val appFilter = createAppFilter()
     private val myUserHandle = android.os.Process.myUserHandle()
@@ -102,8 +106,12 @@ class AppDrawerAdapter(
             when (holder) {
                 is PrivateSpaceHeaderViewHolder -> {
                     holder.bind(
+                        (appModel as AppModel.PrivateSpaceHeader).isLocked,
                         appLabelGravity,
-                        privateSpaceToggleListener,
+                        { locked ->
+                            privateUnlockOffered = true
+                            privateSpaceToggleListener(locked)
+                        },
                         privateSpaceSettingsListener,
                     )
                 }
@@ -127,15 +135,25 @@ class AppDrawerAdapter(
 
     override fun getFilter(): Filter = this.appFilter
 
+    private fun filterRows(rows: List<AppModel>, query: CharSequence?): List<AppModel> {
+        val index = rows.indexOfFirst { it is AppModel.PrivateSpaceHeader }
+        val header = rows.getOrNull(index) as? AppModel.PrivateSpaceHeader
+        if (query.isNullOrBlank()) {
+            return if (header?.hiddenUntilSearched == true) rows.filterNot { it === header } else rows
+        }
+        val matches = rows.filter { it !is AppModel.PrivateSpaceHeader && appLabelMatches(it.appLabel, query) }
+        if (header == null) return matches
+        // A shorter prefix must also hold back auto-launch when only one ordinary app matches.
+        if (!matchesPrivateSpaceLabel(query, privateSpaceLabels, matches.size)) return matches
+        if (header.isLocked) return matches + header
+        // Searching for the space itself reveals its apps together, below its lock control.
+        return matches.filterNot { it.user == header.user } + rows.subList(index, rows.lastIndex)
+    }
+
     private fun createAppFilter(): Filter {
         return object : Filter() {
             override fun performFiltering(charSearch: CharSequence?): FilterResults {
-                val items = if (charSearch.isNullOrBlank()) appsList
-                else appsList.filter { app ->
-                    app !is AppModel.PrivateSpaceHeader && appLabelMatches(app.appLabel, charSearch)
-                }
-
-                return FilterResults().apply { values = items }
+                return FilterResults().apply { values = filterRows(appsList, charSearch) }
             }
 
             @Suppress("UNCHECKED_CAST")
@@ -150,13 +168,21 @@ class AppDrawerAdapter(
     }
 
     private fun autoLaunch(query: String?) {
+        if (query.isNullOrBlank()) privateUnlockOffered = false
         // App list refreshes re-run the current query, so launch only once until it changes
         if (query == autoLaunchedQuery) return
         autoLaunchedQuery = null
         if (!allowAutoLaunch || flag != Constants.FLAG_LAUNCH_APP) return
         if (query.isNullOrBlank() || query.startsWith(" ") || query.startsWith("!")) return
         val app = currentList.singleOrNull() ?: return
-        if (app is AppModel.PrivateSpaceHeader || app.appPackage.isEmpty()) return
+        if (app is AppModel.PrivateSpaceHeader) {
+            if (app.isLocked && !privateUnlockOffered) {
+                privateUnlockOffered = true
+                privateSpaceToggleListener(false)
+            }
+            return
+        }
+        if (app.appPackage.isEmpty()) return
         autoLaunchedQuery = query
         try {
             appClickListener(app)
@@ -178,19 +204,29 @@ class AppDrawerAdapter(
     }
 
     fun launchFirstInList() {
-        val first = currentList.firstOrNull { it !is AppModel.PrivateSpaceHeader && it.appPackage.isNotEmpty() }
-        if (first != null) appClickListener(first)
+        when (val first = currentList.firstOrNull()) {
+            is AppModel.PrivateSpaceHeader -> if (first.isLocked) {
+                privateUnlockOffered = true
+                privateSpaceToggleListener(false)
+            }
+            null -> return
+            else -> if (first.appPackage.isNotEmpty()) appClickListener(first)
+        }
     }
 
     class PrivateSpaceHeaderViewHolder(private val binding: AdapterPrivateSpaceHeaderBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(
+            locked: Boolean,
             appLabelGravity: Int,
-            toggleListener: () -> Unit,
+            toggleListener: (Boolean) -> Unit,
             settingsListener: () -> Unit,
         ) = with(binding) {
             privateSpaceTitle.gravity = appLabelGravity
-            privateSpaceTitle.setOnClickListener { toggleListener() }
+            privateSpaceTitle.contentDescription = root.context.getString(
+                if (locked) R.string.private_space_unlock else R.string.private_space_lock
+            )
+            privateSpaceTitle.setOnClickListener { toggleListener(!locked) }
             privateSpaceTitle.setOnLongClickListener {
                 settingsListener()
                 true

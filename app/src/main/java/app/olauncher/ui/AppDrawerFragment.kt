@@ -51,9 +51,6 @@ class AppDrawerFragment : BaseFragment() {
     private var flag = Constants.FLAG_LAUNCH_APP
     private var canRename = false
     private var currentAppList: List<AppModel>? = null
-    private var currentPrivateSpaceApps: List<AppModel>? = null
-    private var currentPrivateSpaceLocked: Boolean = true
-    private var currentPrivateSpaceAvailable: Boolean = false
 
     private val viewModel: MainViewModel by activityViewModels()
     private var _binding: FragmentAppDrawerBinding? = null
@@ -228,8 +225,11 @@ class AppDrawerFragment : BaseFragment() {
                 prefs.setAppRenameLabel(identifier, renameLabel)
                 viewModel.getAppList()
             },
-            privateSpaceToggleListener = {
-                viewModel.togglePrivateSpaceLock()
+            privateSpaceLabel = getString(R.string.private_space),
+            privateSpaceToggleListener = { locked ->
+                if (!isResumed) return@AppDrawerAdapter
+                binding.search.hideKeyboard()
+                viewModel.setPrivateSpaceLocked(locked)
             },
             privateSpaceSettingsListener = {
                 viewModel.openPrivateSpaceSettings()
@@ -300,16 +300,7 @@ class AppDrawerFragment : BaseFragment() {
                 updateCombinedAppList()
             }
             if (flag == Constants.FLAG_LAUNCH_APP) {
-                viewModel.privateSpaceAvailable.observe(viewLifecycleOwner) {
-                    currentPrivateSpaceAvailable = it
-                    updateCombinedAppList()
-                }
-                viewModel.privateSpaceLocked.observe(viewLifecycleOwner) {
-                    currentPrivateSpaceLocked = it
-                    updateCombinedAppList()
-                }
-                viewModel.privateSpaceApps.observe(viewLifecycleOwner) {
-                    currentPrivateSpaceApps = it
+                viewModel.privateSpaceRows.observe(viewLifecycleOwner) {
                     updateCombinedAppList()
                 }
             }
@@ -318,16 +309,8 @@ class AppDrawerFragment : BaseFragment() {
 
     private fun updateCombinedAppList() {
         val apps = currentAppList ?: return
-        val combined = apps.toMutableList()
-
-        if (flag == Constants.FLAG_LAUNCH_APP && currentPrivateSpaceAvailable) {
-            combined.add(AppModel.PrivateSpaceHeader(isLocked = currentPrivateSpaceLocked))
-            if (!currentPrivateSpaceLocked) {
-                currentPrivateSpaceApps?.let { combined.addAll(it) }
-            }
-        }
-
-        adapter.setAppList(combined, binding.search.query)
+        val rows = if (flag == Constants.FLAG_LAUNCH_APP) viewModel.privateSpaceRows.value else null
+        adapter.setAppList(if (rows.isNullOrEmpty()) apps else apps + rows, binding.search.query)
     }
 
     private fun initClickListeners() {
