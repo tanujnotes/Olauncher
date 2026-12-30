@@ -94,31 +94,28 @@ suspend fun getAppsList(
                 }
                 for (app in activityList) {
                     try {
-                        val appLabelShown = prefs.getAppRenameLabel(app.applicationInfo.packageName)
+                        val packageName = app.applicationInfo.packageName
+                        if (packageName == BuildConfig.APPLICATION_ID) continue
+                        val hidden = "$packageName|$profile" in hiddenApps
+                        if (hidden) {
+                            // Keep the preference across disable/enable, but never show a dead shortcut.
+                            if (!includeHiddenApps || !app.applicationInfo.enabled ||
+                                !launcherApps.isActivityEnabled(app.componentName, profile)
+                            ) continue
+                        } else if (!includeRegularApps) continue
+
+                        val appLabelShown = prefs.getAppRenameLabel(packageName)
                             .ifBlank { app.label.toString() }
                         val appModel = AppModel.App(
                             appLabel = appLabelShown,
                             key = collator.getCollationKey(app.label.toString()),
-                            appPackage = app.applicationInfo.packageName,
+                            appPackage = packageName,
                             activityClassName = app.componentName.className,
                             isNew = (System.currentTimeMillis() - app.firstInstallTime) < Constants.ONE_HOUR_IN_MILLIS,
                             user = profile
                         )
 
-                        // if the current app is not OLauncher
-                        if (app.applicationInfo.packageName != BuildConfig.APPLICATION_ID) {
-                            // is this a hidden app?
-                            if (hiddenApps.contains(app.applicationInfo.packageName + "|" + profile.toString())) {
-                                if (includeHiddenApps) {
-                                    appList.add(appModel)
-                                }
-                            } else {
-                                // this is a regular app
-                                if (includeRegularApps) {
-                                    appList.add(appModel)
-                                }
-                            }
-                        }
+                        appList.add(appModel)
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }

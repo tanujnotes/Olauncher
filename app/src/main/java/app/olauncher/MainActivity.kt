@@ -176,20 +176,24 @@ class MainActivity : AppCompatActivity() {
     private fun registerShortcutCallback() {
         val launcherApps = getSystemService(LauncherApps::class.java)
         launcherAppsCallback = object : LauncherApps.Callback() {
-            override fun onPackageRemoved(packageName: String, user: android.os.UserHandle) = Unit
-            override fun onPackageAdded(packageName: String, user: android.os.UserHandle) = Unit
-            override fun onPackageChanged(packageName: String, user: android.os.UserHandle) = Unit
+            private fun refreshHiddenApps() {
+                if (viewModel.hiddenApps.hasActiveObservers()) viewModel.getHiddenApps()
+            }
+
+            override fun onPackageRemoved(packageName: String, user: android.os.UserHandle) = refreshHiddenApps()
+            override fun onPackageAdded(packageName: String, user: android.os.UserHandle) = refreshHiddenApps()
+            override fun onPackageChanged(packageName: String, user: android.os.UserHandle) = refreshHiddenApps()
             override fun onPackagesAvailable(
                 packageNames: Array<out String>,
                 user: android.os.UserHandle,
                 replacing: Boolean,
-            ) = Unit
+            ) = refreshHiddenApps()
 
             override fun onPackagesUnavailable(
                 packageNames: Array<out String>,
                 user: android.os.UserHandle,
                 replacing: Boolean,
-            ) = Unit
+            ) = refreshHiddenApps()
 
             override fun onShortcutsChanged(
                 packageName: String,

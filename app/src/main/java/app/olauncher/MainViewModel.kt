@@ -52,6 +52,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val updateSwipeApps = MutableLiveData<Any>()
     val appList = MutableLiveData<List<AppModel>?>()
     val hiddenApps = MutableLiveData<List<AppModel>?>()
+    private var hiddenAppsJob: Job? = null
     val isOlauncherDefault = MutableLiveData<Boolean>()
     val launcherResetFailed = MutableLiveData<Boolean>()
     val homeAppAlignment = MutableLiveData<Int>()
@@ -409,7 +410,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getHiddenApps() {
-        viewModelScope.launch {
+        hiddenAppsJob?.cancel()
+        hiddenApps.value = null
+        hiddenAppsJob = viewModelScope.launch {
             hiddenApps.value =
                 getAppsList(appContext, prefs, includeRegularApps = false, includeHiddenApps = true)
         }
