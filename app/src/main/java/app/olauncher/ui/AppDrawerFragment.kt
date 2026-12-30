@@ -13,6 +13,10 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
+import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -47,9 +51,6 @@ class AppDrawerFragment : BaseFragment() {
     private var flag = Constants.FLAG_LAUNCH_APP
     private var canRename = false
     private var currentAppList: List<AppModel>? = null
-    private var currentPrivateSpaceApps: List<AppModel>? = null
-    private var currentPrivateSpaceLocked: Boolean = true
-    private var currentPrivateSpaceAvailable: Boolean = false
 
     private val viewModel: MainViewModel by activityViewModels()
     private var _binding: FragmentAppDrawerBinding? = null
@@ -87,6 +88,7 @@ class AppDrawerFragment : BaseFragment() {
         try {
             searchTextView = binding.search.findViewById(R.id.search_src_text)
             searchTextView?.gravity = prefs.appLabelAlignment
+            if (flag == Constants.FLAG_LAUNCH_APP) searchTextView?.contentDescription = getString(R.string.all_apps)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -223,8 +225,11 @@ class AppDrawerFragment : BaseFragment() {
                 prefs.setAppRenameLabel(identifier, renameLabel)
                 viewModel.getAppList()
             },
-            privateSpaceToggleListener = {
-                viewModel.togglePrivateSpaceLock()
+            privateSpaceLabel = getString(R.string.private_space),
+            privateSpaceToggleListener = { locked ->
+                if (!isResumed) return@AppDrawerAdapter
+                binding.search.hideKeyboard()
+                viewModel.setPrivateSpaceLocked(locked)
             },
             privateSpaceSettingsListener = {
                 viewModel.openPrivateSpaceSettings()
@@ -250,11 +255,34 @@ class AppDrawerFragment : BaseFragment() {
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addOnScrollListener(getRecyclerViewOnScrollListener())
         binding.recyclerView.itemAnimator = null
+        keepRenameVisible(binding.recyclerView)
         if (requireContext().isEinkDisplay())
             binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
         else if (requireContext().isSystemAnimationsDisabled().not())
             binding.recyclerView.layoutAnimation =
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
+    }
+
+    private fun keepRenameVisible(list: RecyclerView) {
+        ViewCompat.setOnApplyWindowInsetsListener(list) { _, insets ->
+            val editor = list.findFocus()?.takeIf { it.id == R.id.etAppRename }
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            // Only reserve the part of the keyboard that actually overlaps the list.
+            val overlap = if (editor != null && ime > 0) {
+                val location = IntArray(2)
+                list.getLocationInWindow(location)
+                (location[1] + list.height + ime - list.rootView.height).coerceAtLeast(0)
+            } else 0
+            if (list.paddingBottom != overlap) list.updatePadding(bottom = overlap)
+            if (editor != null && ime > 0) {
+                list.doOnLayout {
+                    val row = list.findContainingItemView(editor) ?: return@doOnLayout
+                    val dy = row.bottom - (list.height - list.paddingBottom)
+                    if (editor.hasFocus() && dy > 0) list.scrollBy(0, dy)
+                }
+            }
+            insets
+        }
     }
 
     private fun initObservers() {
@@ -272,16 +300,7 @@ class AppDrawerFragment : BaseFragment() {
                 updateCombinedAppList()
             }
             if (flag == Constants.FLAG_LAUNCH_APP) {
-                viewModel.privateSpaceAvailable.observe(viewLifecycleOwner) {
-                    currentPrivateSpaceAvailable = it
-                    updateCombinedAppList()
-                }
-                viewModel.privateSpaceLocked.observe(viewLifecycleOwner) {
-                    currentPrivateSpaceLocked = it
-                    updateCombinedAppList()
-                }
-                viewModel.privateSpaceApps.observe(viewLifecycleOwner) {
-                    currentPrivateSpaceApps = it
+                viewModel.privateSpaceRows.observe(viewLifecycleOwner) {
                     updateCombinedAppList()
                 }
             }
@@ -290,16 +309,8 @@ class AppDrawerFragment : BaseFragment() {
 
     private fun updateCombinedAppList() {
         val apps = currentAppList ?: return
-        val combined = apps.toMutableList()
-
-        if (flag == Constants.FLAG_LAUNCH_APP && currentPrivateSpaceAvailable) {
-            combined.add(AppModel.PrivateSpaceHeader(isLocked = currentPrivateSpaceLocked))
-            if (!currentPrivateSpaceLocked) {
-                currentPrivateSpaceApps?.let { combined.addAll(it) }
-            }
-        }
-
-        adapter.setAppList(combined, binding.search.query)
+        val rows = if (flag == Constants.FLAG_LAUNCH_APP) viewModel.privateSpaceRows.value else null
+        adapter.setAppList(if (rows.isNullOrEmpty()) apps else apps + rows, binding.search.query)
     }
 
     private fun initClickListeners() {
@@ -332,6 +343,7 @@ class AppDrawerFragment : BaseFragment() {
 
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
+                if (recyclerView.findFocus()?.id == R.id.etAppRename) return
                 when (newState) {
 
                     RecyclerView.SCROLL_STATE_DRAGGING -> {

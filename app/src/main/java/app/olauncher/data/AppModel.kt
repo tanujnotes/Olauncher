@@ -33,6 +33,8 @@ sealed class AppModel : Comparable<AppModel> {
 
     data class PrivateSpaceHeader(
         val isLocked: Boolean = true,
+        // The system hides the entry while locked: it shows only when searched for
+        val hiddenUntilSearched: Boolean = false,
         override val user: UserHandle = android.os.Process.myUserHandle(),
     ) : AppModel() {
         override val appLabel: String = ""

@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
+import android.content.pm.LauncherUserInfo
 import android.content.res.Configuration
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
@@ -214,7 +215,7 @@ fun isPrivateSpaceProfile(context: Context, userHandle: UserHandle): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return false
     return try {
         val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        launcherApps.getLauncherUserInfo(userHandle)?.userType == "android.os.usertype.profile.PRIVATE"
+        launcherApps.getLauncherUserInfo(userHandle)?.userType == UserManager.USER_TYPE_PROFILE_PRIVATE
     } catch (e: Exception) {
         false
     }
@@ -229,23 +230,32 @@ fun isPrivateSpaceLocked(context: Context, userHandle: UserHandle): Boolean {
     }
 }
 
+// The system's "Hide private space when locked". Launchers can read it from Android 16 (API 36) on
+fun isPrivateSpaceHiddenWhenLocked(context: Context, userHandle: UserHandle): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return false
+    return try {
+        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
+        launcherApps.getLauncherUserInfo(userHandle)?.userConfig
+            ?.getBoolean(LauncherUserInfo.PRIVATE_SPACE_ENTRYPOINT_HIDDEN) == true
+    } catch (e: Exception) {
+        false
+    }
+}
+
 fun getPrivateSpaceUserHandle(context: Context): UserHandle? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return null
-    val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
-    for (profile in userManager.userProfiles) {
-        if (isPrivateSpaceProfile(context, profile)) return profile
-    }
-    return null
+    val launcher = context.getSystemService(LauncherApps::class.java)
+    return runCatching { launcher.profiles.firstOrNull { isPrivateSpaceProfile(context, it) } }.getOrNull()
 }
 
 suspend fun getPrivateSpaceApps(
     context: Context,
     prefs: Prefs,
+    privateSpaceHandle: UserHandle,
 ): MutableList<AppModel> {
     return withContext(Dispatchers.IO) {
         val appList: MutableList<AppModel> = mutableListOf()
         try {
-            val privateSpaceHandle = getPrivateSpaceUserHandle(context) ?: return@withContext appList
             val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
             val collator = Collator.getInstance()
 

@@ -62,4 +62,31 @@ class AppSearchMatcherTest {
         // which must not vacuously match every label via the fallback path.
         assertFalse(appLabelMatches("Camera", "---"))
     }
+
+    private val privateLabels = listOf("Espace privé", "Private space")
+
+    @Test
+    fun `private space label matches the start of its name from four characters`() {
+        assertTrue(matchesPrivateSpaceLabel("priv", privateLabels, matchingApps = 2))
+        assertTrue(matchesPrivateSpaceLabel("  PRIVATE   space ", privateLabels, matchingApps = 2))
+        assertTrue(matchesPrivateSpaceLabel("espace p", privateLabels, matchingApps = 2))
+        assertTrue(matchesPrivateSpaceLabel("espaceprive", privateLabels, matchingApps = 2))
+    }
+
+    @Test
+    fun `private space label does not match the middle, or too short a query`() {
+        assertFalse(matchesPrivateSpaceLabel("pri", privateLabels, matchingApps = 2))
+        assertFalse(matchesPrivateSpaceLabel("space", privateLabels, matchingApps = 2))
+        assertFalse(matchesPrivateSpaceLabel("prime", privateLabels, matchingApps = 2))
+        assertFalse(matchesPrivateSpaceLabel("private spaces", privateLabels, matchingApps = 2))
+        assertFalse(matchesPrivateSpaceLabel("", privateLabels, matchingApps = 2))
+    }
+
+    @Test
+    fun `short prefixes prevent auto-launch when one app or no apps match`() {
+        assertTrue(matchesPrivateSpaceLabel("p", privateLabels, matchingApps = 0))
+        assertTrue(matchesPrivateSpaceLabel("pri", privateLabels, matchingApps = 1))
+        assertFalse(matchesPrivateSpaceLabel("pa", privateLabels, matchingApps = 1))
+        assertFalse(matchesPrivateSpaceLabel(" ", privateLabels, matchingApps = 1))
+    }
 }

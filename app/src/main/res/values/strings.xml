@@ -1,7 +1,10 @@
 <resources>
     <string name="app_name" translatable="false">Olauncher</string>
     <string name="github" translatable="false">Github</string>
-    <string name="lock_layout_description" translatable="false">lock layout description to be used a unique id to lock screen</string>
+    <string name="lock_layout_description">Lock screen</string>
+    <string name="all_apps">All apps</string>
+    <string name="settings">Settings</string>
+    <string name="accessibility_label_value" translatable="false">%1$s, %2$s</string>
     <!-- Home button for recents feature disabled -->
     <!-- <string name="recents_layout_description" translatable="false">recents layout description to be used a unique id to show recent apps</string> -->
     <string name="olauncher_pro" translatable="false">Olauncher Pro</string>
@@ -172,6 +175,8 @@
     <string name="cheers">Cheers!</string>
     <string name="notification_bar">Notification bar</string>
     <string name="private_space">Private space</string>
+    <string name="private_space_lock">Lock private space</string>
+    <string name="private_space_unlock">Unlock private space</string>
     <string name="invalid_pin_request">Invalid pin request</string>
     <string name="widgets_not_supported">Widgets are not supported</string>
     <string name="pin_action_not_supported">This pin action is not supported</string>

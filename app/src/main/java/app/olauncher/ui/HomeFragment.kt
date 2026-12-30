@@ -19,6 +19,8 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
+import androidx.core.view.ViewCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import androidx.lifecycle.Observer
@@ -35,6 +37,7 @@ import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getChangedAppTheme
 import app.olauncher.helper.getUserHandleFromString
+import app.olauncher.helper.isAccessServiceEnabled
 import app.olauncher.helper.isPackageInstalled
 import app.olauncher.helper.openAlarmApp
 import app.olauncher.helper.openCalendar
@@ -75,10 +78,13 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         setHomeAlignment(prefs.homeAlignment)
         initSwipeTouchListener()
         initClickListeners()
+        initAccessibilityActions()
     }
 
     override fun onResume() {
         super.onResume()
+        binding.lock.isVisible = prefs.lockModeOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                isAccessServiceEnabled(requireContext())
         populateHomeScreen(false)
         viewModel.isOlauncherDefault()
         if (prefs.showStatusBar) showStatusBar()
@@ -207,6 +213,28 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         // viewModel.showRecentApps.observe(viewLifecycleOwner) {
         //     binding.recents.performClick()
         // }
+    }
+
+    private fun initAccessibilityActions() = with(binding) {
+        // Keep both actions reachable even with the clock and all home slots turned off.
+        mainLayout.contentDescription = getString(R.string.home_screen)
+        val targets = listOf(mainLayout, clock, date, tvScreenTime) + homeAppsLayout.children
+        for (target in targets) {
+            ViewCompat.addAccessibilityAction(target, getString(R.string.all_apps)) { _, _ ->
+                showAppList(Constants.FLAG_LAUNCH_APP)
+                true
+            }
+            ViewCompat.addAccessibilityAction(target, getString(R.string.settings)) { _, _ ->
+                openSettings()
+                true
+            }
+        }
+    }
+
+    private fun openSettings() {
+        if (findNavController().currentDestination?.id != R.id.mainFragment) return
+        findNavController().navigate(R.id.action_mainFragment_to_settingsFragment)
+        viewModel.firstOpen(false)
     }
 
     private fun initSwipeTouchListener() {
@@ -387,6 +415,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         isShortcut: Boolean,
         shortcutId: String?,
     ): Boolean {
+        textView.contentDescription = null
         // Get user handle for the app/shortcut
         val userHandle = getUserHandleFromString(requireContext(), userString)
 
@@ -407,12 +436,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                     textView.text = appName
                     return true
                 }
-                textView.text = ""
-                return false
+                return showEmptySlot(textView)
             } catch (e: Exception) {
                 e.printStackTrace()
-                textView.text = ""
-                return false
+                return showEmptySlot(textView)
             }
         }
 
@@ -421,7 +448,14 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             textView.text = appName
             return true
         }
+        return showEmptySlot(textView)
+    }
+
+    private fun showEmptySlot(textView: TextView): Boolean {
         textView.text = ""
+        textView.contentDescription = getString(
+            R.string.accessibility_label_value, textView.hint, getString(R.string.long_press_to_select_app)
+        )
         return false
     }
 
@@ -662,12 +696,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
             override fun onLongClick() {
                 super.onLongClick()
-                try {
-                    findNavController().navigate(R.id.action_mainFragment_to_settingsFragment)
-                    viewModel.firstOpen(false)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+                openSettings()
             }
 
             override fun onDoubleClick() {

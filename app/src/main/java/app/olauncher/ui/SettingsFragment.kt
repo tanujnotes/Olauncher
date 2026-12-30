@@ -15,9 +15,11 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import app.olauncher.BuildConfig
@@ -94,6 +96,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateSwipeApps()
         populateActionHints()
         initClickListeners()
+        labelSettings()
         initObservers()
 
         if (showPentastic)
@@ -167,6 +170,26 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             }
         }
         return true
+    }
+
+    private fun labelSettings() = with(binding) {
+        appInfo.contentDescription = getString(
+            R.string.accessibility_label_value, getString(R.string.app_name), getString(R.string.info)
+        )
+        olauncherHiddenApps.contentDescription = getString(R.string.hidden_apps)
+        // Each settings row has a label followed by a clickable value in both orientations.
+        for (value in listOf(
+            homeAppsNum, dateTime, alignment, screenTimeOnOff, autoShowKeyboard, dailyWallpaper,
+            statusBar, appThemeText, boldFont, textSizeValue, swipeLeftApp, swipeRightApp, toggleLock
+        )) {
+            val label = (value.parent as? ViewGroup)?.getChildAt(0) as? TextView ?: continue
+            if (!label.isClickable) label.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            fun describeValue() {
+                value.contentDescription = getString(R.string.accessibility_label_value, label.text, value.text)
+            }
+            describeValue()
+            value.doAfterTextChanged { describeValue() }
+        }
     }
 
     private fun initClickListeners() {
