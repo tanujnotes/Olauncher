@@ -20,6 +20,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
+import app.olauncher.data.FolderApp
+import app.olauncher.data.HomeFolders
 import app.olauncher.data.Prefs
 import app.olauncher.helper.SingleLiveEvent
 import app.olauncher.helper.WallpaperWorker
@@ -100,6 +102,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Constants.FLAG_SET_HOME_APP_7 -> saveHomeApp(appModel, 7)
             Constants.FLAG_SET_HOME_APP_8 -> saveHomeApp(appModel, 8)
 
+            in Constants.FLAG_ADD_TO_FOLDER_1..Constants.FLAG_ADD_TO_FOLDER_8 ->
+                addToFolder(appModel, flag - Constants.FLAG_ADD_TO_FOLDER_1 + 1)
+
             Constants.FLAG_SET_SWIPE_LEFT_APP -> saveSwipeApp(appModel, isLeft = true)
             Constants.FLAG_SET_SWIPE_RIGHT_APP -> saveSwipeApp(appModel, isLeft = false)
             Constants.FLAG_SET_CLOCK_APP -> saveClockApp(appModel)
@@ -127,7 +132,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun addToFolder(appModel: AppModel, slot: Int) {
+        val folders = HomeFolders(appContext)
+        val folder = folders.get(slot) ?: return
+        val app = when (appModel) {
+            is AppModel.App -> FolderApp(
+                name = appModel.appLabel,
+                packageName = appModel.appPackage,
+                activityClassName = appModel.activityClassName ?: "",
+                user = appModel.user.toString(),
+                isShortcut = false,
+                shortcutId = "",
+            )
+            is AppModel.PinnedShortcut -> FolderApp(
+                name = appModel.appLabel,
+                packageName = appModel.appPackage,
+                activityClassName = "",
+                user = appModel.user.toString(),
+                isShortcut = true,
+                shortcutId = appModel.shortcutId,
+            )
+            else -> return
+        }
+        if (folder.apps.none {
+                it.packageName == app.packageName && it.activityClassName == app.activityClassName &&
+                    it.user == app.user && it.shortcutId == app.shortcutId
+            }
+        ) {
+            folder.apps.add(app)
+            folders.save(slot, folder)
+        }
+    }
+
     private fun saveHomeApp(appModel: AppModel, position: Int) {
+        // PeteOS fork: setting a slot to an app replaces any folder there.
+        HomeFolders(appContext).save(position, null)
         when (appModel) {
             is AppModel.PrivateSpaceHeader -> return
             is AppModel.App -> {

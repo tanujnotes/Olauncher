@@ -82,6 +82,13 @@
     <string name="change_app">Change app</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+    <string name="make_folder">Make folder</string>
+    <string name="add_app_to_folder">Add app</string>
+    <string name="rename_folder">Rename folder</string>
+    <string name="edit_folder_apps">Edit folder apps</string>
+    <string name="remove_folder">Remove folder</string>
+    <string name="folder_name_hint">Folder name</string>
+    <string name="empty_folder">Folder is empty — long press to add apps</string>
     <string name="fork_note" translatable="false">Peter\'s fork of Olauncher (GPLv3)</string>
     <string name="show_date_time">Show date time</string>
     <string name="appearance">Appearance</string>

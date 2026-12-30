@@ -13,10 +13,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
@@ -30,6 +32,9 @@ import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
+import app.olauncher.data.FolderApp
+import app.olauncher.data.HomeFolder
+import app.olauncher.data.HomeFolders
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.appUsagePermissionGranted
@@ -55,6 +60,7 @@ import java.util.Locale
 class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
     private lateinit var prefs: Prefs
+    private lateinit var folders: HomeFolders
     private lateinit var viewModel: MainViewModel
     private lateinit var deviceManager: DevicePolicyManager
 
@@ -69,6 +75,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefs = Prefs(requireContext())
+        folders = HomeFolders(requireContext())
         viewModel = activity?.run {
             ViewModelProvider(this)[MainViewModel::class.java]
         } ?: throw Exception("Invalid Activity")
@@ -181,14 +188,25 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     }
 
     private fun showHomeAppMenu(view: View, location: Int) {
+        val folder = folders.get(location)
         view.showPopupMenu(
             // Home apps are wrap-content labels, so anchor the menu to the
             // same edge the labels align to, or it extends off-screen.
             gravity = if (prefs.homeAlignment == Gravity.END) Gravity.END else Gravity.START,
             configure = { menu ->
-                menu.add(0, MENU_CHANGE_APP, 0, R.string.change_app)
-                if (location > 1) menu.add(0, MENU_MOVE_UP, 1, R.string.move_up)
-                if (location < prefs.homeAppsNum) menu.add(0, MENU_MOVE_DOWN, 2, R.string.move_down)
+                var order = 0
+                if (folder == null) {
+                    menu.add(0, MENU_CHANGE_APP, order++, R.string.change_app)
+                    menu.add(0, MENU_MAKE_FOLDER, order++, R.string.make_folder)
+                } else {
+                    menu.add(0, MENU_ADD_APP, order++, R.string.add_app_to_folder)
+                    menu.add(0, MENU_EDIT_FOLDER, order++, R.string.edit_folder_apps)
+                    menu.add(0, MENU_RENAME_FOLDER, order++, R.string.rename_folder)
+                    menu.add(0, MENU_REMOVE_FOLDER, order++, R.string.remove_folder)
+                    menu.add(0, MENU_CHANGE_APP, order++, R.string.change_app)
+                }
+                if (location > 1) menu.add(0, MENU_MOVE_UP, order++, R.string.move_up)
+                if (location < prefs.homeAppsNum) menu.add(0, MENU_MOVE_DOWN, order, R.string.move_down)
             },
         ) { item ->
             when (item.itemId) {
@@ -197,16 +215,135 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                     prefs.getAppName(location).isNotEmpty(),
                     true,
                 )
+                MENU_MAKE_FOLDER -> promptFolderName(location, existing = null)
+                MENU_ADD_APP -> showAppList(
+                    Constants.FLAG_ADD_TO_FOLDER_1 + location - 1,
+                    false,
+                    true,
+                )
+                MENU_EDIT_FOLDER -> folder?.let { editFolderApps(location, it) }
+                MENU_RENAME_FOLDER -> promptFolderName(location, existing = folder)
+                MENU_REMOVE_FOLDER -> {
+                    folders.save(location, null)
+                    populateHomeScreen(false)
+                }
                 MENU_MOVE_UP -> {
                     prefs.swapHomeApps(location, location - 1)
+                    folders.swap(location, location - 1)
                     populateHomeScreen(false)
                 }
                 MENU_MOVE_DOWN -> {
                     prefs.swapHomeApps(location, location + 1)
+                    folders.swap(location, location + 1)
                     populateHomeScreen(false)
                 }
             }
         }
+    }
+
+    private fun promptFolderName(location: Int, existing: HomeFolder?) {
+        val input = EditText(requireContext()).apply {
+            hint = getString(R.string.folder_name_hint)
+            setText(existing?.name ?: "")
+            setSelection(text.length)
+            setPadding(48, 32, 48, 32)
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle(if (existing == null) R.string.make_folder else R.string.rename_folder)
+            .setView(input)
+            .setPositiveButton(R.string.okay) { _, _ ->
+                val name = input.text.toString().trim().ifEmpty { "Folder" }
+                if (existing != null) {
+                    existing.name = name
+                    folders.save(location, existing)
+                } else {
+                    val seed = if (prefs.getAppName(location).isNotEmpty()) {
+                        mutableListOf(
+                            FolderApp(
+                                name = prefs.getAppName(location),
+                                packageName = prefs.getAppPackage(location),
+                                activityClassName = prefs.getAppActivityClassName(location),
+                                user = prefs.getAppUser(location),
+                                isShortcut = prefs.getIsShortcut(location),
+                                shortcutId = prefs.getShortcutId(location),
+                            )
+                        )
+                    } else mutableListOf()
+                    folders.save(location, HomeFolder(name = name, apps = seed))
+                }
+                populateHomeScreen(false)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showFolderApps(location: Int, folder: HomeFolder) {
+        if (folder.apps.isEmpty()) {
+            requireContext().showToast(getString(R.string.empty_folder))
+            return
+        }
+        val anchor = listOf(
+            binding.homeApp1, binding.homeApp2, binding.homeApp3, binding.homeApp4,
+            binding.homeApp5, binding.homeApp6, binding.homeApp7, binding.homeApp8,
+        )[location - 1]
+        anchor.showPopupMenu(
+            gravity = if (prefs.homeAlignment == Gravity.END) Gravity.END else Gravity.START,
+            configure = { menu ->
+                folder.apps.forEachIndexed { index, app ->
+                    menu.add(0, index, index, app.name)
+                }
+            },
+        ) { item ->
+            val app = folder.apps.getOrNull(item.itemId) ?: return@showPopupMenu
+            launchAppOrShortcut(
+                appName = app.name,
+                packageName = app.packageName,
+                activityClassName = app.activityClassName,
+                shortcutId = app.shortcutId,
+                isShortcut = app.isShortcut,
+                userString = app.user,
+            )
+        }
+    }
+
+    private fun editFolderApps(location: Int, folder: HomeFolder) {
+        if (folder.apps.isEmpty()) {
+            requireContext().showToast(getString(R.string.empty_folder))
+            return
+        }
+        val names = folder.apps.map { it.name }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle(folder.name)
+            .setItems(names) { _, index -> editFolderApp(location, folder, index) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun editFolderApp(location: Int, folder: HomeFolder, index: Int) {
+        val actions = mutableListOf<String>()
+        if (index > 0) actions.add(getString(R.string.move_up))
+        if (index < folder.apps.lastIndex) actions.add(getString(R.string.move_down))
+        actions.add(getString(R.string.remove))
+        AlertDialog.Builder(requireContext())
+            .setTitle(folder.apps[index].name)
+            .setItems(actions.toTypedArray()) { _, which ->
+                when (actions[which]) {
+                    getString(R.string.move_up) -> {
+                        val app = folder.apps.removeAt(index)
+                        folder.apps.add(index - 1, app)
+                    }
+                    getString(R.string.move_down) -> {
+                        val app = folder.apps.removeAt(index)
+                        folder.apps.add(index + 1, app)
+                    }
+                    else -> folder.apps.removeAt(index)
+                }
+                folders.save(location, folder)
+                populateHomeScreen(false)
+                if (folder.apps.isNotEmpty()) editFolderApps(location, folder)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun initObservers() {
@@ -386,54 +523,68 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             prefs.appName1 = ""
             prefs.appPackage1 = ""
         }
-        if (homeAppsNum == 1) return
+        if (homeAppsNum == 1) { applyFolderLabels(); return }
 
         binding.homeApp2.visibility = View.VISIBLE
         if (!setHomeAppText(binding.homeApp2, prefs.appName2, prefs.appPackage2, prefs.appUser2, prefs.isShortcut2, prefs.shortcutId2)) {
             prefs.appName2 = ""
             prefs.appPackage2 = ""
         }
-        if (homeAppsNum == 2) return
+        if (homeAppsNum == 2) { applyFolderLabels(); return }
 
         binding.homeApp3.visibility = View.VISIBLE
         if (!setHomeAppText(binding.homeApp3, prefs.appName3, prefs.appPackage3, prefs.appUser3, prefs.isShortcut3, prefs.shortcutId3)) {
             prefs.appName3 = ""
             prefs.appPackage3 = ""
         }
-        if (homeAppsNum == 3) return
+        if (homeAppsNum == 3) { applyFolderLabels(); return }
 
         binding.homeApp4.visibility = View.VISIBLE
         if (!setHomeAppText(binding.homeApp4, prefs.appName4, prefs.appPackage4, prefs.appUser4, prefs.isShortcut4, prefs.shortcutId4)) {
             prefs.appName4 = ""
             prefs.appPackage4 = ""
         }
-        if (homeAppsNum == 4) return
+        if (homeAppsNum == 4) { applyFolderLabels(); return }
 
         binding.homeApp5.visibility = View.VISIBLE
         if (!setHomeAppText(binding.homeApp5, prefs.appName5, prefs.appPackage5, prefs.appUser5, prefs.isShortcut5, prefs.shortcutId5)) {
             prefs.appName5 = ""
             prefs.appPackage5 = ""
         }
-        if (homeAppsNum == 5) return
+        if (homeAppsNum == 5) { applyFolderLabels(); return }
 
         binding.homeApp6.visibility = View.VISIBLE
         if (!setHomeAppText(binding.homeApp6, prefs.appName6, prefs.appPackage6, prefs.appUser6, prefs.isShortcut6, prefs.shortcutId6)) {
             prefs.appName6 = ""
             prefs.appPackage6 = ""
         }
-        if (homeAppsNum == 6) return
+        if (homeAppsNum == 6) { applyFolderLabels(); return }
 
         binding.homeApp7.visibility = View.VISIBLE
         if (!setHomeAppText(binding.homeApp7, prefs.appName7, prefs.appPackage7, prefs.appUser7, prefs.isShortcut7, prefs.shortcutId7)) {
             prefs.appName7 = ""
             prefs.appPackage7 = ""
         }
-        if (homeAppsNum == 7) return
+        if (homeAppsNum == 7) { applyFolderLabels(); return }
 
         binding.homeApp8.visibility = View.VISIBLE
         if (!setHomeAppText(binding.homeApp8, prefs.appName8, prefs.appPackage8, prefs.appUser8, prefs.isShortcut8, prefs.shortcutId8)) {
             prefs.appName8 = ""
             prefs.appPackage8 = ""
+        }
+        applyFolderLabels()
+    }
+
+    private fun applyFolderLabels() {
+        val views = listOf(
+            binding.homeApp1, binding.homeApp2, binding.homeApp3, binding.homeApp4,
+            binding.homeApp5, binding.homeApp6, binding.homeApp7, binding.homeApp8,
+        )
+        views.take(prefs.homeAppsNum).forEachIndexed { index, textView ->
+            folders.get(index + 1)?.let { folder ->
+                textView.text = folder.name + " \u203A"
+                textView.contentDescription = folder.name
+            }
         }
     }
 
@@ -561,6 +712,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     }
 
     private fun homeAppClicked(location: Int) {
+        folders.get(location)?.let { folder ->
+            showFolderApps(location, folder)
+            return
+        }
         launchAppOrShortcut(
             appName = prefs.getAppName(location),
             packageName = prefs.getAppPackage(location),
@@ -788,5 +943,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         const val MENU_CHANGE_APP = 1
         const val MENU_MOVE_UP = 2
         const val MENU_MOVE_DOWN = 3
+        const val MENU_MAKE_FOLDER = 4
+        const val MENU_ADD_APP = 5
+        const val MENU_EDIT_FOLDER = 6
+        const val MENU_RENAME_FOLDER = 7
+        const val MENU_REMOVE_FOLDER = 8
     }
 }

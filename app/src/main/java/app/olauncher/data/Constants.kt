@@ -72,6 +72,10 @@ object Constants {
     const val FLAG_SET_HOME_APP_7 = 7
     const val FLAG_SET_HOME_APP_8 = 8
 
+    // PeteOS fork: add selected app to the folder in home slot 1-8
+    const val FLAG_ADD_TO_FOLDER_1 = 21
+    const val FLAG_ADD_TO_FOLDER_8 = 28
+
     const val FLAG_SET_SWIPE_LEFT_APP = 11
     const val FLAG_SET_SWIPE_RIGHT_APP = 12
     const val FLAG_SET_CLOCK_APP = 13

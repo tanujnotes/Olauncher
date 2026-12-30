@@ -88,7 +88,7 @@ class AppDrawerFragment : BaseFragment() {
     private fun initViews() {
         if (flag == Constants.FLAG_HIDDEN_APPS)
             binding.search.queryHint = getString(R.string.hidden_apps)
-        else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_CALENDAR_APP)
+        else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_CALENDAR_APP || flag in Constants.FLAG_ADD_TO_FOLDER_1..Constants.FLAG_ADD_TO_FOLDER_8)
             binding.search.queryHint = getString(R.string.select_an_app)
         binding.calculationResult.gravity = prefs.appLabelAlignment
         try {
