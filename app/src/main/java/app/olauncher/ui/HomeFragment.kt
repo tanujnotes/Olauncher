@@ -41,6 +41,7 @@ import app.olauncher.helper.openCalendar
 import app.olauncher.helper.openCameraApp
 import app.olauncher.helper.openDialerApp
 import app.olauncher.helper.setPlainWallpaperByTheme
+import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showToast
 import app.olauncher.listener.OnSwipeTouchListener
 import app.olauncher.listener.ViewSwipeTouchListener
@@ -132,14 +133,14 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     override fun onLongClick(view: View): Boolean {
         when (view.id) {
-            R.id.homeApp1 -> showAppList(Constants.FLAG_SET_HOME_APP_1, prefs.appName1.isNotEmpty(), true)
-            R.id.homeApp2 -> showAppList(Constants.FLAG_SET_HOME_APP_2, prefs.appName2.isNotEmpty(), true)
-            R.id.homeApp3 -> showAppList(Constants.FLAG_SET_HOME_APP_3, prefs.appName3.isNotEmpty(), true)
-            R.id.homeApp4 -> showAppList(Constants.FLAG_SET_HOME_APP_4, prefs.appName4.isNotEmpty(), true)
-            R.id.homeApp5 -> showAppList(Constants.FLAG_SET_HOME_APP_5, prefs.appName5.isNotEmpty(), true)
-            R.id.homeApp6 -> showAppList(Constants.FLAG_SET_HOME_APP_6, prefs.appName6.isNotEmpty(), true)
-            R.id.homeApp7 -> showAppList(Constants.FLAG_SET_HOME_APP_7, prefs.appName7.isNotEmpty(), true)
-            R.id.homeApp8 -> showAppList(Constants.FLAG_SET_HOME_APP_8, prefs.appName8.isNotEmpty(), true)
+            R.id.homeApp1 -> showHomeAppMenu(view, 1)
+            R.id.homeApp2 -> showHomeAppMenu(view, 2)
+            R.id.homeApp3 -> showHomeAppMenu(view, 3)
+            R.id.homeApp4 -> showHomeAppMenu(view, 4)
+            R.id.homeApp5 -> showHomeAppMenu(view, 5)
+            R.id.homeApp6 -> showHomeAppMenu(view, 6)
+            R.id.homeApp7 -> showHomeAppMenu(view, 7)
+            R.id.homeApp8 -> showHomeAppMenu(view, 8)
             R.id.clock -> {
                 showAppList(Constants.FLAG_SET_CLOCK_APP)
                 prefs.clockAppPackage = ""
@@ -171,6 +172,32 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             }
         }
         return true
+    }
+
+    private fun showHomeAppMenu(view: View, location: Int) {
+        view.showPopupMenu(
+            configure = { menu ->
+                menu.add(0, MENU_CHANGE_APP, 0, R.string.change_app)
+                if (location > 1) menu.add(0, MENU_MOVE_UP, 1, R.string.move_up)
+                if (location < prefs.homeAppsNum) menu.add(0, MENU_MOVE_DOWN, 2, R.string.move_down)
+            },
+        ) { item ->
+            when (item.itemId) {
+                MENU_CHANGE_APP -> showAppList(
+                    Constants.FLAG_SET_HOME_APP_1 + location - 1,
+                    prefs.getAppName(location).isNotEmpty(),
+                    true,
+                )
+                MENU_MOVE_UP -> {
+                    prefs.swapHomeApps(location, location - 1)
+                    populateHomeScreen(false)
+                }
+                MENU_MOVE_DOWN -> {
+                    prefs.swapHomeApps(location, location + 1)
+                    populateHomeScreen(false)
+                }
+            }
+        }
     }
 
     private fun initObservers() {
@@ -723,5 +750,11 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        const val MENU_CHANGE_APP = 1
+        const val MENU_MOVE_UP = 2
+        const val MENU_MOVE_DOWN = 3
     }
 }
