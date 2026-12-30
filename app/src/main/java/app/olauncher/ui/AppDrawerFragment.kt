@@ -87,6 +87,7 @@ class AppDrawerFragment : BaseFragment() {
         try {
             searchTextView = binding.search.findViewById(R.id.search_src_text)
             searchTextView?.gravity = prefs.appLabelAlignment
+            if (flag == Constants.FLAG_LAUNCH_APP) searchTextView?.contentDescription = getString(R.string.all_apps)
         } catch (e: Exception) {
             e.printStackTrace()
         }
