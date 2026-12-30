@@ -315,9 +315,16 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             DialogTextSizeBinding.inflate(layoutInflater, container, false).also { stepper = it }.root
         }
         stepper?.apply {
-            textSizeCurrent.text = formatScale(pendingOrCurrentTextSizeScale())
-            textSizeMinus.setOnClickListener { adjustTextSizePreview(-0.1f, this) }
-            textSizePlus.setOnClickListener { adjustTextSizePreview(0.1f, this) }
+            val current = pendingOrCurrentTextSizeScale()
+            var maxScale = if (isTablet(requireContext()) || current > 1.5f) 2f else 1.5f
+            textSizeCurrent.text = formatScale(current)
+            textSizeMinus.setOnClickListener { adjustTextSizePreview(-0.1f, maxScale, this) }
+            textSizePlus.setOnClickListener { adjustTextSizePreview(0.1f, maxScale, this) }
+            textSizePlus.setOnLongClickListener {
+                maxScale = 2f
+                adjustTextSizePreview(0.1f, maxScale, this)
+                true
+            }
         }
         dialog.setOnDismissListener { applyTextSizeScale() }
         showDialog(dialog)
@@ -500,8 +507,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun formatScale(scale: Float): String = String.format("%.1f", scale)
 
-    private fun adjustTextSizePreview(delta: Float, dialogBinding: DialogTextSizeBinding) {
-        val maxScale = if (isTablet(requireContext())) 2.0f else 1.5f
+    private fun adjustTextSizePreview(delta: Float, maxScale: Float, dialogBinding: DialogTextSizeBinding) {
         val current = pendingOrCurrentTextSizeScale()
         val newScale = Math.round((current + delta) * 10f) / 10f
         val clamped = newScale.coerceIn(0.5f, maxScale)
