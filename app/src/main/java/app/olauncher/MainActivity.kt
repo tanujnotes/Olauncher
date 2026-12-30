@@ -14,6 +14,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
 import android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
 import android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
@@ -234,6 +235,17 @@ class MainActivity : AppCompatActivity() {
         if (entry?.destination?.id == R.id.appListFragment && flag == Constants.FLAG_LAUNCH_APP) return
         backToHomeScreen()
         openAppDrawer()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_MENU && navController.currentDestination?.id == R.id.mainFragment) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                viewModel.getAppList()
+                openAppDrawer()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun openAppDrawer() {

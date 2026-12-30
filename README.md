@@ -22,7 +22,7 @@ Please check out the **[About](https://tanujnotes.substack.com/p/olauncher-minim
 
 ### Open the app drawer without swiping
 
-In a key mapper or automation app, start an activity with action `app.olauncher.action.OPEN_APP_DRAWER` and package `app.olauncher`. For debug builds, use `app.olauncher.debug` as the package and action prefix.
+Press the Menu key on the home screen. In a key mapper or automation app, start an activity with action `app.olauncher.action.OPEN_APP_DRAWER` and package `app.olauncher`. For debug builds, use `app.olauncher.debug` as the package and action prefix.
 
 ##
 
