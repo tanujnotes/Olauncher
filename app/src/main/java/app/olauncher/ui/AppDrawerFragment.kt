@@ -190,15 +190,11 @@ class AppDrawerFragment : BaseFragment() {
                 }
                 viewModel.getAppList()
             },
-            appHideListener = { appModel, position ->
+            appHideListener = { appModel ->
                 if (appModel is AppModel.PinnedShortcut) {
                     requireContext().showToast("Hiding pinned shortcuts is not supported")
                     return@AppDrawerAdapter
                 }
-                adapter.appFilteredList.removeAt(position)
-                adapter.notifyItemRemoved(position)
-                adapter.appsList.remove(appModel)
-
                 val newSet = mutableSetOf<String>()
                 newSet.addAll(prefs.hiddenApps)
                 if (flag == Constants.FLAG_HIDDEN_APPS)
@@ -267,7 +263,7 @@ class AppDrawerFragment : BaseFragment() {
         if (flag == Constants.FLAG_HIDDEN_APPS) {
             viewModel.hiddenApps.observe(viewLifecycleOwner) {
                 it?.let {
-                    adapter.setAppList(it.toMutableList())
+                    adapter.setAppList(it, binding.search.query)
                 }
             }
         } else {
@@ -303,8 +299,7 @@ class AppDrawerFragment : BaseFragment() {
             }
         }
 
-        adapter.setAppList(combined)
-        adapter.filter.filter(binding.search.query)
+        adapter.setAppList(combined, binding.search.query)
     }
 
     private fun initClickListeners() {
