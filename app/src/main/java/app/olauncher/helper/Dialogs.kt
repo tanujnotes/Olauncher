@@ -22,10 +22,11 @@ import app.olauncher.databinding.DialogBaseBinding
  */
 fun View.showPopupMenu(
     @MenuRes menuRes: Int = 0,
+    gravity: Int = Gravity.END,
     configure: (Menu) -> Unit = {},
     onItemClick: (MenuItem) -> Unit,
 ): PopupMenu {
-    val popup = PopupMenu(context, this, Gravity.END)
+    val popup = PopupMenu(context, this, gravity)
     if (menuRes != 0) popup.menuInflater.inflate(menuRes, popup.menu)
     configure(popup.menu)
     popup.setOnMenuItemClickListener { item ->

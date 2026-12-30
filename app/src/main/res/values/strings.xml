@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Olauncher</string>
+    <string name="app_name" translatable="false">Olauncher (Peter)</string>
     <string name="github" translatable="false">Github</string>
     <string name="lock_layout_description">Lock screen</string>
     <string name="all_apps">All apps</string>
@@ -79,6 +79,9 @@
     <string name="hide">Hide</string>
     <string name="status_bar">Status bar on top</string>
     <string name="rename">Rename</string>
+    <string name="change_app">Change app</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
     <string name="show_date_time">Show date time</string>
     <string name="appearance">Appearance</string>
     <string name="gestures">Gestures</string>

@@ -646,6 +646,43 @@ class Prefs(context: Context) {
         if (appPackageSwipeRight == packageName) appActivityClassNameRight = activityClassName
     }
 
+    private data class HomeAppSlot(
+        val name: String,
+        val packageName: String,
+        val activityClassName: String,
+        val user: String,
+        val isShortcut: Boolean,
+        val shortcutId: String,
+    )
+
+    private fun readHomeAppSlot(location: Int) = HomeAppSlot(
+        name = getAppName(location),
+        packageName = getAppPackage(location),
+        activityClassName = getAppActivityClassName(location),
+        user = getAppUser(location),
+        isShortcut = getIsShortcut(location),
+        shortcutId = getShortcutId(location),
+    )
+
+    private fun writeHomeAppSlot(location: Int, slot: HomeAppSlot) {
+        prefs.edit {
+            putString("APP_NAME_$location", slot.name)
+            putString("APP_PACKAGE_$location", slot.packageName)
+            putString("APP_ACTIVITY_CLASS_NAME_$location", slot.activityClassName)
+            putString("APP_USER_$location", slot.user)
+            putBoolean("IS_SHORTCUT_$location", slot.isShortcut)
+            putString("SHORTCUT_ID_$location", slot.shortcutId)
+        }
+    }
+
+    /** Swap two home-screen slots (1-8), including shortcut/profile details. */
+    fun swapHomeApps(first: Int, second: Int) {
+        if (first == second || first !in 1..8 || second !in 1..8) return
+        val firstSlot = readHomeAppSlot(first)
+        writeHomeAppSlot(first, readHomeAppSlot(second))
+        writeHomeAppSlot(second, firstSlot)
+    }
+
     fun getAppRenameLabel(appPackage: String): String = prefs.getString(appPackage, "").toString()
 
     fun setAppRenameLabel(appPackage: String, renameLabel: String) = prefs.edit { putString(appPackage, renameLabel) }
