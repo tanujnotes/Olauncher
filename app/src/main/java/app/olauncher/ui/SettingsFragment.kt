@@ -4,8 +4,6 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
-import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -42,7 +40,7 @@ import app.olauncher.helper.isTablet
 import app.olauncher.helper.openAppInfo
 import app.olauncher.helper.openUrl
 import app.olauncher.helper.rateApp
-import app.olauncher.helper.setPlainWallpaper
+import app.olauncher.helper.setPlainWallpaperByTheme
 import app.olauncher.helper.shareApp
 import app.olauncher.helper.OlDialog
 import app.olauncher.helper.showPopupMenu
@@ -461,17 +459,15 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun removeWallpaper() {
-        if (requireContext().isEinkDisplay()) {
-            prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
-            setPlainWallpaper(requireContext(), android.R.color.white)
-        } else {
-            prefs.appTheme = AppCompatDelegate.MODE_NIGHT_YES
-            setPlainWallpaper(requireContext(), android.R.color.black)
+        if (prefs.dailyWallpaper) {
+            prefs.dailyWallpaper = false
+            populateWallpaperText()
+            viewModel.cancelWallpaperWorker()
         }
-        if (!prefs.dailyWallpaper) return
-        prefs.dailyWallpaper = false
-        populateWallpaperText()
-        viewModel.cancelWallpaperWorker()
+        val mode = if (requireContext().isEinkDisplay()) AppCompatDelegate.MODE_NIGHT_NO
+        else AppCompatDelegate.MODE_NIGHT_YES
+        setPlainWallpaperByTheme(requireContext(), mode)
+        if (prefs.appTheme != mode) applyTheme(mode)
     }
 
     private fun toggleDailyWallpaperUpdate() {
@@ -541,7 +537,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun updateTheme(appTheme: Int) {
-        if (AppCompatDelegate.getDefaultNightMode() == appTheme) return
+        if (prefs.appTheme == appTheme) return
         if (prefs.dailyWallpaper) applyTheme(appTheme)
         else showThemeWallpaperDialog(appTheme)
     }
@@ -549,19 +545,17 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private fun applyTheme(appTheme: Int) {
         prefs.appTheme = appTheme
         populateAppThemeText(appTheme)
-        setAppTheme(appTheme)
+        if (prefs.dailyWallpaper) {
+            setPlainWallpaperByTheme(requireContext(), appTheme)
+            viewModel.setWallpaperWorker()
+        }
+        requireActivity().recreate()
     }
 
     // Daily wallpaper off: keep the user's own wallpaper, or switch to a plain one matching the theme.
     // Closing the dialog (X or back) cancels the theme change.
     private fun showThemeWallpaperDialog(appTheme: Int) {
-        val dark = when (appTheme) {
-            AppCompatDelegate.MODE_NIGHT_YES -> true
-            AppCompatDelegate.MODE_NIGHT_NO -> false
-            else -> Resources.getSystem().configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        }
-        val color = if (dark) android.R.color.black else android.R.color.white
+        val dark = requireContext().isDarkThemeOn(appTheme)
         showDialog(
             requireContext().createDialog(
                 title = R.string.wallpaper,
@@ -570,32 +564,11 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
                 neutral = R.string.keep_current,
                 onNeutral = { applyTheme(appTheme) },
                 onAction = {
-                    setPlainWallpaper(requireContext(), color)
+                    setPlainWallpaperByTheme(requireContext(), appTheme)
                     applyTheme(appTheme)
                 },
             )
         )
-    }
-
-    private fun setAppTheme(theme: Int) {
-        if (AppCompatDelegate.getDefaultNightMode() == theme) return
-        if (prefs.dailyWallpaper) {
-            setPlainWallpaper(theme)
-            viewModel.setWallpaperWorker()
-        }
-        requireActivity().recreate()
-    }
-
-    private fun setPlainWallpaper(appTheme: Int) {
-        when (appTheme) {
-            AppCompatDelegate.MODE_NIGHT_YES -> setPlainWallpaper(requireContext(), android.R.color.black)
-            AppCompatDelegate.MODE_NIGHT_NO -> setPlainWallpaper(requireContext(), android.R.color.white)
-            else -> {
-                if (requireContext().isDarkThemeOn())
-                    setPlainWallpaper(requireContext(), android.R.color.black)
-                else setPlainWallpaper(requireContext(), android.R.color.white)
-            }
-        }
     }
 
     private fun populateAppThemeText(appTheme: Int = prefs.appTheme) {

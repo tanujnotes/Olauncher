@@ -309,15 +309,7 @@ fun getDefaultLauncherPackage(context: Context): String {
 }
 
 fun setPlainWallpaperByTheme(context: Context, appTheme: Int) {
-    when (appTheme) {
-        AppCompatDelegate.MODE_NIGHT_YES -> setPlainWallpaper(context, android.R.color.black)
-        AppCompatDelegate.MODE_NIGHT_NO -> setPlainWallpaper(context, android.R.color.white)
-        else -> {
-            if (context.isDarkThemeOn())
-                setPlainWallpaper(context, android.R.color.black)
-            else setPlainWallpaper(context, android.R.color.white)
-        }
-    }
+    setPlainWallpaper(context, if (context.isDarkThemeOn(appTheme)) android.R.color.black else android.R.color.white)
 }
 
 fun setPlainWallpaper(context: Context, color: Int) {
@@ -326,7 +318,7 @@ fun setPlainWallpaper(context: Context, color: Int) {
         bitmap.eraseColor(context.getColor(color))
         val manager = WallpaperManager.getInstance(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            manager.setBitmap(bitmap, null, false, WallpaperManager.FLAG_SYSTEM)
+            Prefs(context).plainWallpaperId = manager.setBitmap(bitmap, null, false, WallpaperManager.FLAG_SYSTEM)
             manager.setBitmap(bitmap, null, false, WallpaperManager.FLAG_LOCK)
         } else
             manager.setBitmap(bitmap)
@@ -337,15 +329,8 @@ fun setPlainWallpaper(context: Context, color: Int) {
 }
 
 fun getChangedAppTheme(context: Context, currentAppTheme: Int): Int {
-    return when (currentAppTheme) {
-        AppCompatDelegate.MODE_NIGHT_YES -> AppCompatDelegate.MODE_NIGHT_NO
-        AppCompatDelegate.MODE_NIGHT_NO -> AppCompatDelegate.MODE_NIGHT_YES
-        else -> {
-            if (context.isDarkThemeOn())
-                AppCompatDelegate.MODE_NIGHT_NO
-            else AppCompatDelegate.MODE_NIGHT_YES
-        }
-    }
+    return if (context.isDarkThemeOn(currentAppTheme)) AppCompatDelegate.MODE_NIGHT_NO
+    else AppCompatDelegate.MODE_NIGHT_YES
 }
 
 fun openAppInfo(context: Context, userHandle: UserHandle, packageName: String) {
@@ -564,9 +549,12 @@ fun isTablet(context: Context): Boolean {
     return false
 }
 
-fun Context.isDarkThemeOn(): Boolean {
-    return resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES
+fun Context.isDarkThemeOn(appTheme: Int): Boolean = usesDarkTheme(appTheme, resources.configuration.uiMode)
+
+internal fun usesDarkTheme(appTheme: Int, uiMode: Int): Boolean = when (appTheme) {
+    AppCompatDelegate.MODE_NIGHT_NO -> false
+    AppCompatDelegate.MODE_NIGHT_YES -> true
+    else -> uiMode and Configuration.UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES
 }
 
 fun Context.copyToClipboard(text: String) {
