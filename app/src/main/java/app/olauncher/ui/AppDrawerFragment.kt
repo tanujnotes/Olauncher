@@ -16,6 +16,8 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -28,8 +30,11 @@ import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentAppDrawerBinding
+import app.olauncher.helper.calculate
+import app.olauncher.helper.copyToClipboard
 import app.olauncher.helper.deletePinnedShortcut
 import app.olauncher.helper.hideKeyboard
+import app.olauncher.helper.isCalculationInput
 import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isSystemAnimationsDisabled
 import app.olauncher.helper.isSystemApp
@@ -85,9 +90,21 @@ class AppDrawerFragment : BaseFragment() {
             binding.search.queryHint = getString(R.string.hidden_apps)
         else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_CALENDAR_APP)
             binding.search.queryHint = getString(R.string.select_an_app)
+        binding.calculationResult.gravity = prefs.appLabelAlignment
         try {
             searchTextView = binding.search.findViewById(R.id.search_src_text)
-            searchTextView?.gravity = prefs.appLabelAlignment
+            searchTextView?.apply {
+                gravity = prefs.appLabelAlignment
+                // AppCompat fixes the editor at 36dp, which clips larger text.
+                val metrics = paint.fontMetricsInt
+                val required = metrics.bottom - metrics.top + paddingTop + paddingBottom
+                if (required > layoutParams.height) {
+                    updateLayoutParams { height = required }
+                    binding.search.updateLayoutParams {
+                        height = maxOf(required, (48 * resources.displayMetrics.density).toInt())
+                    }
+                }
+            }
             if (flag == Constants.FLAG_LAUNCH_APP) searchTextView?.contentDescription = getString(R.string.all_apps)
         } catch (e: Exception) {
             e.printStackTrace()
@@ -100,7 +117,9 @@ class AppDrawerFragment : BaseFragment() {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 if (!isResumed || findNavController().currentDestination?.id != R.id.appListFragment) return true
                 adapter.cancelAutoLaunch()
-                if (query?.startsWith("!") == true)
+                if (binding.calculationResult.isVisible)
+                    binding.calculationResult.performClick()
+                else if (query?.startsWith("!") == true)
                     requireContext().openUrl(Constants.URL_DUCK_SEARCH + query.replace(" ", "%20"))
                 else if (adapter.itemCount == 0)
                     requireContext().openSearch(query?.trim())
@@ -111,7 +130,9 @@ class AppDrawerFragment : BaseFragment() {
 
             override fun onQueryTextChange(newText: String): Boolean {
                 try {
-                    adapter.onQueryChanged(newText, isResumed && !isSearchComposing())
+                    val math = flag == Constants.FLAG_LAUNCH_APP && isCalculationInput(newText)
+                    showCalculation(if (math) calculate(newText) else null)
+                    adapter.onQueryChanged(newText, !math && isResumed && !isSearchComposing())
                     binding.appRename.visibility =
                         if (canRename && newText.isNotBlank()) View.VISIBLE else View.GONE
                     return true
@@ -121,6 +142,19 @@ class AppDrawerFragment : BaseFragment() {
                 return false
             }
         })
+    }
+
+    private fun showCalculation(result: String?) {
+        val view = binding.calculationResult
+        view.isVisible = result != null
+        if (result == null) return
+        view.text = getString(R.string.calculation_result, result)
+        view.contentDescription = getString(R.string.accessibility_label_value, getString(R.string.copy), result)
+        view.setOnClickListener {
+            requireContext().copyToClipboard(result)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+                requireContext().showToast(R.string.copied)
+        }
     }
 
     private fun isSearchComposing(): Boolean {
