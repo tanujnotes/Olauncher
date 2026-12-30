@@ -78,7 +78,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         checkAdminPermission()
 
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
-        populateProMessage()
+        // Fork: no Pro upsell message.
         populateKeyboardText()
         populateScreenTimeOnOff()
         populateLockSettings()
@@ -97,8 +97,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         labelSettings()
         initObservers()
 
-        if (showPentastic)
-            binding.footer.text = getText(R.string.new_app_minimal_todo_lists)
     }
 
     override fun onClick(view: View) {
@@ -218,7 +216,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.twitter.setOnClickListener(this)
         binding.github.setOnClickListener(this)
         binding.privacy.setOnClickListener(this)
-        binding.footer.setOnClickListener(this)
+        // Fork: footer is a plain note, not a link.
 
         binding.dailyWallpaper.setOnLongClickListener(this)
         binding.alignment.setOnLongClickListener(this)

@@ -383,7 +383,7 @@ class MainActivity : AppCompatActivity() {
                 if (prefs.rateClicked)
                     prefs.userState = Constants.UserState.SHARE
                 else if (isOlauncherDefault(this) && prefs.firstOpenTime.hasBeenHours(1))
-                    viewModel.showDialog.postValue(Constants.Dialog.REVIEW)
+                    Unit // Fork: no nag dialogs.
             }
 
             Constants.UserState.RATE -> {
@@ -392,14 +392,14 @@ class MainActivity : AppCompatActivity() {
                 else if (isOlauncherDefault(this)
                     && prefs.firstOpenTime.isDaySince() >= 7
                     && calendar.get(Calendar.HOUR_OF_DAY) >= 16
-                ) viewModel.showDialog.postValue(Constants.Dialog.RATE)
+                ) Unit // Fork: no nag dialogs.
             }
 
             Constants.UserState.SHARE -> {
                 if (isOlauncherDefault(this) && prefs.firstOpenTime.hasBeenDays(14)
                     && prefs.shareShownTime.isDaySince() >= 70
                     && calendar.get(Calendar.HOUR_OF_DAY) >= 16
-                ) viewModel.showDialog.postValue(Constants.Dialog.SHARE)
+                ) Unit // Fork: no nag dialogs.
             }
         }
     }

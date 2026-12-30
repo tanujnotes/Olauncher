@@ -1,4 +1,4 @@
-# Peter's Olauncher fork
+# PeteOS — Peter's Olauncher fork
 
 Personal fork of [Olauncher](https://github.com/tanujnotes/Olauncher) (GPLv3 — see LICENSE).
 Not the official Olauncher app.
@@ -13,11 +13,12 @@ Not the official Olauncher app.
 
 ## Building
 
-Push to GitHub and run the "Build debug APK" workflow (Actions tab), then download
-the `olauncher-peter-debug-apk` artifact. Or locally with JDK 17 + Android SDK 36:
+Push to GitHub and run the "Build signed APK" workflow (Actions tab), then download
+the `olauncher-peter-apk` artifact. Or locally with JDK 17 + Android SDK 36:
 
-    ./gradlew assembleDebug
+    ./gradlew assembleRelease  # needs KEYSTORE_* env vars, see workflow
 
-Debug builds are signed with a throwaway debug key; a properly signed release
-build (own keystore, kept out of this repo) is needed before relying on updates
-installing over the top.
+Release builds are signed with Peter's own keystore, supplied to GitHub Actions
+via repository secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS,
+KEY_PASSWORD) and never committed to this repo. Keep a backup of the keystore
+and password: losing them means updates can no longer install over the top.
