@@ -11,6 +11,8 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Filter
 import android.widget.Filterable
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -23,7 +25,6 @@ import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isSystemApp
-import app.olauncher.helper.showKeyboard
 
 class AppDrawerAdapter(
     private var flag: Int,
@@ -262,12 +263,14 @@ class AppDrawerAdapter(
                     etAppRename.setSelectAllOnFocus(true)
                     renameLayout.visibility = View.VISIBLE
                     appHideLayout.visibility = View.GONE
-                    etAppRename.showKeyboard()
                     etAppRename.imeOptions = EditorInfo.IME_ACTION_DONE
+                    etAppRename.requestFocus()
+                    ViewCompat.getWindowInsetsController(etAppRename)?.show(WindowInsetsCompat.Type.ime())
                 }
             }
             etAppRename.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
                 appTitle.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
+                root.requestApplyInsets()
             }
             etAppRename.addTextChangedListener(object : TextWatcher {
                 override fun afterTextChanged(s: Editable?) {
@@ -318,6 +321,7 @@ class AppDrawerAdapter(
                 appTitle.visibility = View.VISIBLE
             }
             appRenameClose.setOnClickListener {
+                etAppRename.hideKeyboard()
                 renameLayout.visibility = View.GONE
                 appTitle.visibility = View.VISIBLE
             }

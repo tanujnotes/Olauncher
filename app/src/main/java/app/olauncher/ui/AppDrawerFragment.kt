@@ -13,6 +13,10 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
+import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -251,11 +255,34 @@ class AppDrawerFragment : BaseFragment() {
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addOnScrollListener(getRecyclerViewOnScrollListener())
         binding.recyclerView.itemAnimator = null
+        keepRenameVisible(binding.recyclerView)
         if (requireContext().isEinkDisplay())
             binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
         else if (requireContext().isSystemAnimationsDisabled().not())
             binding.recyclerView.layoutAnimation =
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
+    }
+
+    private fun keepRenameVisible(list: RecyclerView) {
+        ViewCompat.setOnApplyWindowInsetsListener(list) { _, insets ->
+            val editor = list.findFocus()?.takeIf { it.id == R.id.etAppRename }
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            // Only reserve the part of the keyboard that actually overlaps the list.
+            val overlap = if (editor != null && ime > 0) {
+                val location = IntArray(2)
+                list.getLocationInWindow(location)
+                (location[1] + list.height + ime - list.rootView.height).coerceAtLeast(0)
+            } else 0
+            if (list.paddingBottom != overlap) list.updatePadding(bottom = overlap)
+            if (editor != null && ime > 0) {
+                list.doOnLayout {
+                    val row = list.findContainingItemView(editor) ?: return@doOnLayout
+                    val dy = row.bottom - (list.height - list.paddingBottom)
+                    if (editor.hasFocus() && dy > 0) list.scrollBy(0, dy)
+                }
+            }
+            insets
+        }
     }
 
     private fun initObservers() {
@@ -333,6 +360,7 @@ class AppDrawerFragment : BaseFragment() {
 
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
+                if (recyclerView.findFocus()?.id == R.id.etAppRename) return
                 when (newState) {
 
                     RecyclerView.SCROLL_STATE_DRAGGING -> {
