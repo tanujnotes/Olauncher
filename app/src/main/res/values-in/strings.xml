@@ -145,4 +145,14 @@
     <string name="unable_to_open_shortcut">Tidak dapat membuka pintasan</string>
     <string name="unable_to_open_app_info">Tidak dapat membuka info aplikasi</string>
     <string name="bold_font">Font tebal</string>
+    <string name="lock_layout_description">Kunci layar</string>
+    <string name="all_apps">Semua aplikasi</string>
+    <string name="select_an_app">Pilih aplikasi</string>
+    <string name="cannot_hide_pinned_shortcuts">Menyembunyikan pintasan yang disematkan tidak didukung</string>
+    <string name="settings">Pengaturan</string>
+    <string name="wallpaper">Wallpaper</string>
+    <string name="keep_current">Pertahankan yang sekarang</string>
+    <string name="theme_wallpaper_message">Pertahankan wallpaper Anda saat ini, atau ganti ke wallpaper polos yang selaras dengan tema baru?</string>
+    <string name="private_space_lock">Kunci ruang pribadi</string>
+    <string name="private_space_unlock">Buka kunci ruang pribadi</string>
 </resources><!-- Indonesian -->
