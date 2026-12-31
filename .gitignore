@@ -16,3 +16,5 @@
 .externalNativeBuild
 .cxx
 google-services.json
+
+/local/
