@@ -8,10 +8,13 @@ import android.text.Spannable
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
+import android.view.animation.PathInterpolator
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
+import android.widget.Scroller
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
@@ -302,12 +305,33 @@ class AppDrawerFragment : BaseFragment() {
         binding.recyclerView.itemAnimator = null
         keepRenameVisible(binding.recyclerView)
         if (requireContext().isEinkDisplay()) {
+            increaseFlingFriction(binding.recyclerView)
             binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
             binding.recyclerView.isVerticalFadingEdgeEnabled = false
             binding.root.background = null
         } else if (requireContext().isSystemAnimationsDisabled().not())
             binding.recyclerView.layoutAnimation =
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
+    }
+
+    private fun increaseFlingFriction(list: RecyclerView) {
+        // RecyclerView doesn't expose its scroller's friction. Let Android calculate the
+        // trajectory at full release speed, while RecyclerView handles touches and list edges.
+        val scroller = Scroller(list.context, null, false).apply {
+            setFriction(2f * ViewConfiguration.getScrollFriction())
+        }
+        // Control points of Android's standard fling spline.
+        val spline = PathInterpolator(0.175f, 0.5f, 0.35f, 1f)
+        list.onFlingListener = object : RecyclerView.OnFlingListener() {
+            override fun onFling(velocityX: Int, velocityY: Int): Boolean {
+                val limit = list.maxFlingVelocity
+                val velocity = velocityY.coerceIn(-limit, limit)
+                scroller.fling(0, 0, 0, velocity, 0, 0, Int.MIN_VALUE, Int.MAX_VALUE)
+                if (scroller.finalY == 0) return false
+                list.smoothScrollBy(0, scroller.finalY, spline, scroller.duration)
+                return true
+            }
+        }
     }
 
     private fun keepRenameVisible(list: RecyclerView) {
