@@ -42,5 +42,7 @@ class WindowBlur(private val window: Window) : DefaultLifecycleObserver {
 
     override fun onDestroy(owner: LifecycleOwner) {
         animator?.cancel()
+        // Android can reuse the decor view when a settings change recreates the activity.
+        setRadius(0)
     }
 }

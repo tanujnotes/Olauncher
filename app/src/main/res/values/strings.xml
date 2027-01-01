@@ -115,6 +115,8 @@
     <string name="date_only">Date only</string>
     <string name="bottom_on">Bottom: On</string>
     <string name="bottom_off">Bottom: Off</string>
+    <string name="bottom_alignment_on">Bottom alignment is now on</string>
+    <string name="bottom_alignment_off">Bottom alignment is now off</string>
     <string name="please_set_olauncher_as_default_first">Please set Olauncher as default first</string>
     <string name="affiliate">Affiliate</string>
     <string name="tip_start_typing_for_rename">Tip: Start typing for app RENAME option</string>
@@ -135,6 +137,8 @@
     <string name="remove">Remove</string>
     <string name="text_size">Text size</string>
     <string name="bold_font">Bold font</string>
+    <string name="bold_text_on">Bold text is now on</string>
+    <string name="bold_text_off">Bold text is now off</string>
     <string name="enabled">Enabled</string>
     <string name="disabled">Disabled</string>
     <string name="please_turn_on_double_tap_to_unlock">Please turn on double tap to lock</string>

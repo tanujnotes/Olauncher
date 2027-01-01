@@ -612,6 +612,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private fun toggleBoldFont() {
         prefs.boldFont = !prefs.boldFont
         populateBoldFont()
+        requireContext().showToast(if (prefs.boldFont) R.string.bold_text_on else R.string.bold_text_off)
         requireActivity().recreate()
     }
 
@@ -644,6 +645,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         prefs.homeBottomAlignment = !prefs.homeBottomAlignment
         populateAlignment()
         viewModel.updateHomeAlignment(prefs.homeAlignment)
+        requireContext().showToast(
+            if (prefs.homeBottomAlignment) R.string.bottom_alignment_on else R.string.bottom_alignment_off
+        )
     }
 
     private fun populateAlignment() {
