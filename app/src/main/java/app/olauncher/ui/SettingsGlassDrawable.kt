@@ -11,8 +11,10 @@ import android.graphics.RectF
 import android.graphics.Shader.TileMode.CLAMP
 import android.graphics.drawable.GradientDrawable
 
-internal fun glassRadiusPx(screenRadiusPx: Int, density: Float): Float =
-    if (screenRadiusPx > 0) (screenRadiusPx - 12f * density).coerceAtLeast(0f) else 24f * density
+internal fun glassRadiusPx(screenRadiusPx: Int, density: Float): Float {
+    val radius = screenRadiusPx - 12f * density
+    return if (radius < 20f * density) 32f * density else radius
+}
 
 /** Clear glass with matching highlights at the top left and bottom right. */
 internal class SettingsGlassDrawable(context: Context) : GradientDrawable() {
