@@ -62,6 +62,7 @@ import app.olauncher.helper.OlDialog
 import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showStatusBar
 import app.olauncher.helper.showToast
+import app.olauncher.helper.trackPopup
 import app.olauncher.listener.DeviceAdmin
 import kotlin.math.roundToInt
 
@@ -75,7 +76,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
     private var dialog: OlDialog? = null
-    private var homeAppsMenu: PopupWindow? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
@@ -332,6 +332,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         val context = anchor.context
         val grid = GridLayout(context).apply { columnCount = 3 }
         val popup = PopupWindow(context, null, androidx.appcompat.R.attr.popupMenuStyle)
+        val tracker = anchor.trackPopup(popup::dismiss) ?: return
         val cellSize = 60.dpToPx()
         for (num in 0..8) {
             val button = Button(context, null, android.R.attr.borderlessButtonStyle).apply {
@@ -340,22 +341,23 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
                 gravity = Gravity.CENTER
                 text = num.toString()
                 setOnClickListener {
-                    popup.dismiss()
-                    updateHomeAppsNum(num)
+                    tracker.select {
+                        popup.dismiss()
+                        updateHomeAppsNum(num)
+                    }
                 }
             }
             grid.addView(button, cellSize, cellSize)
         }
         val padding = Rect()
         popup.background.getPadding(padding)
-        homeAppsMenu = popup
         popup.apply {
             contentView = grid
             width = grid.columnCount * cellSize + padding.left + padding.right
             height = ViewGroup.LayoutParams.WRAP_CONTENT
             isFocusable = true
             isOutsideTouchable = true
-            setOnDismissListener { homeAppsMenu = null }
+            setOnDismissListener { tracker.onDismiss() }
             showAsDropDown(anchor, 0, -padding.top, Gravity.END)
         }
     }
@@ -831,7 +833,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     override fun onDestroyView() {
-        homeAppsMenu?.dismiss()
         // Dismissing the text size dialog applies any pending scale via its dismiss listener
         dialog?.dismiss()
         dialog = null

@@ -21,10 +21,45 @@ import androidx.annotation.StringRes
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.text.getSpans
 import androidx.core.view.doOnLayout
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import app.olauncher.R
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogTitleBinding
 import kotlin.math.roundToInt
+
+// Use the original anchor's view lifecycle so a queued click cannot target a recreated view.
+internal fun View.trackPopup(dismiss: () -> Unit): PopupLifecycle? {
+    val lifecycle = findViewTreeLifecycleOwner()?.lifecycle ?: return null
+    if (!isAttachedToWindow || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return null
+    return PopupLifecycle(lifecycle, dismiss)
+}
+
+internal class PopupLifecycle(
+    private val lifecycle: Lifecycle,
+    private val dismiss: () -> Unit
+) : DefaultLifecycleObserver {
+    private var dismissed = false
+
+    init {
+        lifecycle.addObserver(this)
+    }
+
+    fun onDismiss() {
+        dismissed = true
+        lifecycle.removeObserver(this)
+    }
+
+    override fun onDestroy(owner: LifecycleOwner) {
+        dismiss()
+    }
+
+    fun select(action: () -> Unit) {
+        if (!dismissed && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) action()
+    }
+}
 
 /**
  * Shows a popup menu hanging off the end edge of this view.
@@ -34,16 +69,17 @@ fun View.showPopupMenu(
     @MenuRes menuRes: Int,
     configure: (Menu) -> Unit = {},
     onItemClick: (MenuItem) -> Unit,
-): PopupMenu {
+) {
     val popup = PopupMenu(context, this, Gravity.END)
+    val tracker = trackPopup(popup::dismiss) ?: return
+    popup.setOnDismissListener { tracker.onDismiss() }
     popup.menuInflater.inflate(menuRes, popup.menu)
     configure(popup.menu)
     popup.setOnMenuItemClickListener { item ->
-        onItemClick(item)
+        tracker.select { onItemClick(item) }
         true
     }
     popup.show()
-    return popup
 }
 
 /** Native dialog that respects the launcher's status bar setting. */
