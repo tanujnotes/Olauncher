@@ -36,6 +36,7 @@ import app.olauncher.helper.hasBeenMinutes
 import app.olauncher.helper.isDaySince
 import app.olauncher.helper.isDefaultLauncher
 import app.olauncher.helper.OlDialog
+import app.olauncher.helper.WallpaperDimmer
 import app.olauncher.helper.WindowBlur
 import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isOlauncherDefault
@@ -111,6 +112,10 @@ class MainActivity : AppCompatActivity() {
             matchPlainWallpaperToTheme()
 
         navController = this.findNavController(R.id.nav_host_fragment)
+        if (darkTheme && !eink && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            // Above the plain wallpaper preset and below every destination's own shading.
+            lifecycle.addObserver(WallpaperDimmer(findViewById(R.id.nav_host_fragment)))
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !eink) {
             val wallpaperBlur = WindowBlur(window)
             lifecycle.addObserver(wallpaperBlur)
