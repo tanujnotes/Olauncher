@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The middle 512 units are visible at rest, with 128 units of adaptive inset per side. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <path
+        android:pathData="M224,384 a160,160 0,1 0,320 0 a160,160 0,1 0,-320 0 Z"
+        android:strokeColor="#00FF85"
+        android:strokeWidth="45" />
+</vector>
