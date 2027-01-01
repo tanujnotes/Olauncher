@@ -130,7 +130,7 @@
     <string name="alignment_changed">Вирівнювання змінено ✅</string>
     <string name="home_screen">Головний екран</string>
     <string name="hey">Привіт</string>
-    <string name="more_features">Віджети, папки тощо…</string>
+    <string name="more_features">Більше функцій…</string>
     <string name="new_year_wish">За рік, кращий за всі попередні. З новим роком!</string>
     <string name="new_year_wish_1">Неважливо, як пройшов січень. У вас ще є решта року, щоб досягти успіху, як ніколи раніше.</string>
     <string name="cheers">Будьмо!</string>
@@ -146,4 +146,20 @@
     <string name="unable_to_open_shortcut">Не вдалося відкрити ярлик</string>
     <string name="unable_to_open_app_info">Неможливо відкрити інформацію про додаток</string>
     <string name="bold_font">Жирний шрифт</string>
+    <string name="lock_layout_description">Заблокувати екран</string>
+    <string name="all_apps">Усі програми</string>
+    <string name="select_an_app">Виберіть програму</string>
+    <string name="cannot_hide_pinned_shortcuts">Закріплені ярлики не можна приховати</string>
+    <string name="settings">Налаштування</string>
+    <string name="launcher_menu">Меню Olauncher</string>
+    <string name="app_info">Інформація про додаток</string>
+    <string name="wallpaper">Шпалери</string>
+    <string name="keep_current">Залишити поточні</string>
+    <string name="theme_wallpaper_message">Залишити поточні шпалери чи замінити їх однотонним фоном, що пасує до нової теми?</string>
+    <string name="bottom_alignment_on">Вирівнювання за нижнім краєм увімкнено</string>
+    <string name="bottom_alignment_off">Вирівнювання за нижнім краєм вимкнено</string>
+    <string name="bold_text_on">Жирний шрифт увімкнено</string>
+    <string name="bold_text_off">Жирний шрифт вимкнено</string>
+    <string name="private_space_lock">Заблокувати приватний простір</string>
+    <string name="private_space_unlock">Розблокувати приватний простір</string>
 </resources><!-- Ukrainian -->

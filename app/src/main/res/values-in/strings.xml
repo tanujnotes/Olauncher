@@ -129,7 +129,7 @@
     <string name="alignment_changed">Penyelarasan diubah ✅</string>
     <string name="home_screen">Layar beranda</string>
     <string name="hey">Hai</string>
-    <string name="more_features">Widget, folder, dan lainnya…</string>
+    <string name="more_features">Fitur lainnya…</string>
     <string name="new_year_wish">Untuk tahun yang lebih baik dari sebelumnya. Selamat tahun baru!</string>
     <string name="new_year_wish_1">Tidak peduli bagaimana bulan Januari berlalu. Anda masih punya sisa tahun untuk melakukan yang lebih baik dari sebelumnya.</string>
     <string name="cheers">Bersulang!</string>
@@ -155,4 +155,10 @@
     <string name="theme_wallpaper_message">Pertahankan wallpaper Anda saat ini, atau ganti ke wallpaper polos yang selaras dengan tema baru?</string>
     <string name="private_space_lock">Kunci ruang pribadi</string>
     <string name="private_space_unlock">Buka kunci ruang pribadi</string>
+    <string name="launcher_menu">Menu Olauncher</string>
+    <string name="app_info">Info aplikasi</string>
+    <string name="bottom_alignment_on">Perataan bawah diaktifkan</string>
+    <string name="bottom_alignment_off">Perataan bawah dinonaktifkan</string>
+    <string name="bold_text_on">Teks tebal diaktifkan</string>
+    <string name="bold_text_off">Teks tebal dinonaktifkan</string>
 </resources><!-- Indonesian -->

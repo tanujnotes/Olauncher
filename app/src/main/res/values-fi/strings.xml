@@ -132,7 +132,7 @@
     <string name="alignment_changed">Tasaus muutettu ✅</string>
     <string name="home_screen">Aloitusnäyttö</string>
     <string name="hey">Hei</string>
-    <string name="more_features">Widgetit, kansiot ja muuta…</string>
+    <string name="more_features">Lisää ominaisuuksia…</string>
     <string name="new_year_wish">Tässä malja vuodelle, joka on parempi kuin mikään aiempi. Hyvää uutta vuotta!</string>
     <string name="new_year_wish_1">Sillä ei ole väliä, miten tammikuu meni. Sinulla on vielä koko loppuvuosi tehdäksesi paremmin kuin koskaan.</string>
     <string name="cheers">Kippis!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">Pikakuvaketta ei löytynyt</string>
     <string name="unable_to_open_shortcut">Pikakuvaketta ei voida avata</string>
     <string name="bold_font">Lihavoitu fontti</string>
+    <string name="lock_layout_description">Lukitse näyttö</string>
+    <string name="all_apps">Kaikki sovellukset</string>
+    <string name="select_an_app">Valitse sovellus</string>
+    <string name="cannot_hide_pinned_shortcuts">Kiinnitettyjä pikakuvakkeita ei voi piilottaa</string>
+    <string name="settings">Asetukset</string>
+    <string name="launcher_menu">Olauncherin valikko</string>
+    <string name="app_info">Sovelluksen tiedot</string>
+    <string name="wallpaper">Taustakuva</string>
+    <string name="keep_current">Säilytä nykyinen</string>
+    <string name="theme_wallpaper_message">Haluatko säilyttää nykyisen taustakuvan vai vaihtaa sen uuteen teemaan sopivaan yksiväriseen taustaan?</string>
+    <string name="bottom_alignment_on">Tasaus alareunaan käytössä</string>
+    <string name="bottom_alignment_off">Tasaus alareunaan pois käytöstä</string>
+    <string name="bold_text_on">Lihavoitu teksti käytössä</string>
+    <string name="bold_text_off">Lihavoitu teksti pois käytöstä</string>
+    <string name="private_space_lock">Lukitse yksityinen tila</string>
+    <string name="private_space_unlock">Avaa yksityisen tilan lukitus</string>
 </resources>

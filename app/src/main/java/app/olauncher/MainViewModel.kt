@@ -29,7 +29,6 @@ import app.olauncher.helper.formattedTimeSpent
 import app.olauncher.helper.getAppsList
 import app.olauncher.helper.getPrivateSpaceApps
 import app.olauncher.helper.getPrivateSpaceUserHandle
-import app.olauncher.helper.hasBeenMinutes
 import app.olauncher.helper.isOlauncherDefault
 import app.olauncher.helper.isPackageInstalled
 import app.olauncher.helper.isPrivateSpaceHiddenWhenLocked
@@ -53,6 +52,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val toggleDateTime = MutableLiveData<Unit>()
     val updateSwipeApps = MutableLiveData<Any>()
     val appList = MutableLiveData<List<AppModel>?>()
+    private var appListJob: Job? = null
+    // Picker results can contain hidden apps. Never publish them to the normal drawer.
+    val pickerApps = MutableLiveData<List<AppModel>>()
+    private var pickerJob: Job? = null
     val hiddenApps = MutableLiveData<List<AppModel>?>()
     private var hiddenAppsJob: Job? = null
     val isOlauncherDefault = MutableLiveData<Boolean>()
@@ -60,6 +63,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val homeAppAlignment = MutableLiveData<Int>()
     val screenTimeValue = MutableLiveData<String>()
     private var screenTimeJob: Job? = null
+    private var lastScreenTimeAttempt = 0L
 
     // Publish the header and its apps together so locking never leaves stale app rows.
     val privateSpaceRows = MutableLiveData<List<AppModel>>()
@@ -114,6 +118,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun launchShortcut(appModel: AppModel.PinnedShortcut) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
+            appContext.showToast(R.string.unable_to_open_shortcut)
+            return
+        }
         val launcher = appContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
         val query = LauncherApps.ShortcutQuery().apply {
             setPackage(appModel.appPackage)
@@ -441,9 +449,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getAppList(includeHiddenApps: Boolean = false) {
-        viewModelScope.launch {
-            val apps = getAppsList(appContext, prefs, includeRegularApps = true, includeHiddenApps)
-            appList.value = apps
+        if (includeHiddenApps) {
+            pickerJob?.cancel()
+            pickerJob = viewModelScope.launch {
+                pickerApps.value = getAppsList(appContext, prefs, includeHiddenApps = true)
+            }
+            return
+        }
+        appListJob?.cancel()
+        appListJob = viewModelScope.launch {
+            appList.value = getAppsList(appContext, prefs)
         }
         getPrivateSpaceAppList()
     }
@@ -490,30 +505,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getTodaysScreenTime() {
-        // Skip the once-a-minute limit when there's nothing to show yet, e.g. after a process restart
-        if (screenTimeValue.value != null && prefs.screenTimeLastUpdated.hasBeenMinutes(1).not()) return
         if (screenTimeJob?.isActive == true) return
+        // Throttle failed reads too, but always allow the first query after a process restart.
+        val endTime = System.currentTimeMillis()
+        if (endTime - lastScreenTimeAttempt in 0 until Constants.ONE_MINUTE_IN_MILLIS) return
+        lastScreenTimeAttempt = endTime
 
         screenTimeJob = viewModelScope.launch {
             // Start of today in millis
             val calendar = Calendar.getInstance().apply {
+                timeInMillis = endTime
                 set(Calendar.HOUR_OF_DAY, 0)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
             }
             val startTime = calendar.timeInMillis
-            val endTime = System.currentTimeMillis()
 
             // Querying a whole day of usage events is slow, so keep it off the main thread
             val timeSpent = withContext(Dispatchers.IO) {
                 val eventLogWrapper = EventLogWrapper(appContext)
-                eventLogWrapper.getTotalForegroundTime(
-                    eventLogWrapper.getForegroundStatsByTimestamps(startTime, endTime)
-                )
-            }
+                eventLogWrapper.getForegroundStatsByTimestamps(startTime, endTime)
+                    ?.let(eventLogWrapper::getTotalForegroundTime)
+            } ?: return@launch // Keep the last good value if either event scan failed.
             screenTimeValue.value = appContext.formattedTimeSpent(timeSpent)
-            prefs.screenTimeLastUpdated = endTime
         }
     }
 

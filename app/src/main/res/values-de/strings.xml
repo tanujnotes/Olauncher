@@ -129,11 +129,11 @@
     <string name="alignment_changed">Ausrichtung geändert ✅</string>
     <string name="home_screen">Startbildschirm</string>
     <string name="hey">Hey</string>
-    <string name="more_features">Widgets, Ordner und mehr…</string>
+    <string name="more_features">Weitere Funktionen…</string>
     <string name="new_year_wish">Auf ein Jahr, das besser ist als alle zuvor. Frohes neues Jahr!</string>
     <string name="new_year_wish_1">Egal, wie der Januar gelaufen ist. Sie haben noch den Rest des Jahres Zeit, um besser zu sein als je zuvor.</string>
     <string name="cheers">Prost!</string>
-    <string name="notification_bar">Benachrichtigungsleiste</string>
+    <string name="notification_bar">Statusleiste</string>
     <string name="private_space">Privater Bereich</string>
     <string name="invalid_pin_request">Ungültige Anheftanfrage</string>
     <string name="widgets_not_supported">Widgets werden nicht unterstützt</string>
@@ -145,4 +145,20 @@
     <string name="unable_to_open_shortcut">Verknüpfung kann nicht geöffnet werden</string>
     <string name="unable_to_open_app_info">App-Informationen können nicht geöffnet werden</string>
     <string name="bold_font">Fette Schrift</string>
+    <string name="lock_layout_description">Bildschirm sperren</string>
+    <string name="all_apps">Alle Apps</string>
+    <string name="select_an_app">Bitte wählen Sie eine App aus</string>
+    <string name="cannot_hide_pinned_shortcuts">Angeheftete Verknüpfungen können nicht ausgeblendet werden</string>
+    <string name="settings">Einstellungen</string>
+    <string name="launcher_menu">Olauncher-Menü</string>
+    <string name="app_info">App-Info</string>
+    <string name="wallpaper">Hintergrundbild</string>
+    <string name="keep_current">Beibehalten</string>
+    <string name="theme_wallpaper_message">Möchten Sie Ihr aktuelles Hintergrundbild behalten oder zu einem einfarbigen Hintergrund passend zum neuen Design wechseln?</string>
+    <string name="bottom_alignment_on">Ausrichtung am unteren Rand aktiviert</string>
+    <string name="bottom_alignment_off">Ausrichtung am unteren Rand deaktiviert</string>
+    <string name="bold_text_on">Fette Schrift aktiviert</string>
+    <string name="bold_text_off">Fette Schrift deaktiviert</string>
+    <string name="private_space_lock">Privaten Bereich sperren</string>
+    <string name="private_space_unlock">Privaten Bereich entsperren</string>
 </resources>

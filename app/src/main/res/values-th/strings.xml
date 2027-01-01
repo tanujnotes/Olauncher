@@ -132,7 +132,7 @@
     <string name="alignment_changed">เปลี่ยนการจัดวางแล้ว ✅</string>
     <string name="home_screen">หน้าจอหลัก</string>
     <string name="hey">สวัสดี</string>
-    <string name="more_features">วิดเจ็ต โฟลเดอร์ และอื่น ๆ…</string>
+    <string name="more_features">ฟีเจอร์เพิ่มเติม…</string>
     <string name="new_year_wish">ขอให้ปีนี้ดีกว่าปีที่ผ่านมา สวัสดีปีใหม่!</string>
     <string name="new_year_wish_1">ไม่สำคัญว่าเดือนมกราคมจะเป็นอย่างไร คุณยังมีเวลาที่เหลือของปีเพื่อทำให้ดีกว่าที่เคย</string>
     <string name="cheers">ชนแก้ว!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">ไม่พบทางลัด</string>
     <string name="unable_to_open_shortcut">ไม่สามารถเปิดทางลัดได้</string>
     <string name="bold_font">ตัวหนา</string>
+    <string name="lock_layout_description">ล็อกหน้าจอ</string>
+    <string name="all_apps">แอปทั้งหมด</string>
+    <string name="select_an_app">โปรดเลือกแอป</string>
+    <string name="cannot_hide_pinned_shortcuts">ไม่สามารถซ่อนทางลัดที่ปักหมุดไว้ได้</string>
+    <string name="settings">การตั้งค่า</string>
+    <string name="launcher_menu">เมนู Olauncher</string>
+    <string name="app_info">ข้อมูลแอป</string>
+    <string name="wallpaper">วอลเปเปอร์</string>
+    <string name="keep_current">ใช้ภาพเดิม</string>
+    <string name="theme_wallpaper_message">ต้องการใช้วอลเปเปอร์เดิมหรือเปลี่ยนเป็นพื้นหลังสีเดียวที่เข้ากับธีมใหม่</string>
+    <string name="bottom_alignment_on">เปิดการจัดชิดด้านล่างแล้ว</string>
+    <string name="bottom_alignment_off">ปิดการจัดชิดด้านล่างแล้ว</string>
+    <string name="bold_text_on">เปิดใช้ตัวหนาแล้ว</string>
+    <string name="bold_text_off">ปิดใช้ตัวหนาแล้ว</string>
+    <string name="private_space_lock">ล็อกพื้นที่ส่วนตัว</string>
+    <string name="private_space_unlock">ปลดล็อกพื้นที่ส่วนตัว</string>
 </resources>

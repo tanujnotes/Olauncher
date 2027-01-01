@@ -2,17 +2,18 @@ package app.olauncher.ui
 
 import android.content.Context
 import android.content.pm.LauncherApps
+import android.content.res.ColorStateList
 import android.os.UserHandle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Filter
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -22,7 +23,9 @@ import app.olauncher.data.Constants
 import app.olauncher.databinding.AdapterAppDrawerBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
+import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.hideKeyboard
+import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.matchesPrivateSpaceLabel
 
@@ -203,15 +206,17 @@ class AppDrawerAdapter(
         appFilter.filter(search.query)
     }
 
-    fun launchFirstInList() {
-        when (val first = currentList.firstOrNull()) {
+    // Enter can arrive before the asynchronous filter or DiffUtil has caught up.
+    fun launchFirstMatch(query: String): Boolean {
+        val first = filterRows(appsList, query).firstOrNull() ?: return false
+        when (first) {
             is AppModel.PrivateSpaceHeader -> if (first.isLocked) {
                 privateUnlockOffered = true
                 privateSpaceToggleListener(false)
             }
-            null -> return
             else -> if (first.appPackage.isNotEmpty()) appClickListener(first)
         }
+        return true
     }
 
     class PrivateSpaceHeaderViewHolder(private val binding: AdapterPrivateSpaceHeaderBinding) :
@@ -261,16 +266,13 @@ class AppDrawerAdapter(
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             otherProfileIndicator.isVisible = appModel.user != myUserHandle
 
-            appTitle.setOnClickListener { clickListener(appModel) }
+            appTitle.setOnClickListener { if (appModel.appPackage.isNotEmpty()) clickListener(appModel) }
 
             appTitle.setOnLongClickListener {
                 if (appModel.appPackage.isNotEmpty()) {
-                    appDelete.alpha = when (
+                    appDelete.showAvailability(
                         appModel is AppModel.PinnedShortcut || !root.context.isSystemApp(appModel.appPackage, appModel.user)
-                    ) {
-                        true -> 1.0f
-                        false -> 0.5f
-                    }
+                    )
                     appDelete.text = if (appModel is AppModel.PinnedShortcut)
                         root.context.getString(R.string.remove)
                     else
@@ -280,10 +282,7 @@ class AppDrawerAdapter(
                     else
                         root.context.getString(R.string.adapter_hide)
                     appTitle.visibility = View.INVISIBLE
-                    appHide.alpha = when (appModel is AppModel.PinnedShortcut) {
-                        true -> 0.5f
-                        false -> 1.0f
-                    }
+                    appHide.showAvailability(appModel !is AppModel.PinnedShortcut)
                     appHideLayout.visibility = View.VISIBLE
                     // Only allow renaming non hidden apps
                     appRename.isVisible = flag != Constants.FLAG_HIDDEN_APPS
@@ -308,48 +307,21 @@ class AppDrawerAdapter(
                 appTitle.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
                 root.requestApplyInsets()
             }
-            etAppRename.addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    etAppRename.hint = getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                }
-
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int,
-                ) {
-                }
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    etAppRename.hint = ""
-                }
-            })
-            etAppRename.setOnEditorActionListener { _, actionCode, _ ->
-                if (actionCode == EditorInfo.IME_ACTION_DONE) {
-                    val renameLabel = etAppRename.text.toString().trim()
-                    if (renameLabel.isNotBlank() && appModel.appPackage.isNotBlank()) {
-                        appRenameListener(appModel, renameLabel)
-                        renameLayout.visibility = View.GONE
-                    }
-                    true
-                }
-                false
-            }
-            tvSaveRename.setOnClickListener {
+            fun saveRename() {
+                val name = etAppRename.text.toString().trim().ifBlank { etAppRename.hint.toString() }
                 etAppRename.hideKeyboard()
-                val renameLabel = etAppRename.text.toString().trim()
-                if (renameLabel.isNotBlank() && appModel.appPackage.isNotBlank()) {
-                    appRenameListener(appModel, renameLabel)
-                    renameLayout.visibility = View.GONE
-                } else {
-                    appRenameListener(
-                        appModel,
-                        getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                    )
-                    renameLayout.visibility = View.GONE
+                renameLayout.visibility = View.GONE
+                appTitle.visibility = View.VISIBLE
+                if (name.isNotBlank() && appModel.appPackage.isNotEmpty()) {
+                    appRenameListener(appModel, name)
                 }
             }
+            etAppRename.setOnEditorActionListener { _, actionCode, _ ->
+                if (actionCode != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
+                saveRename()
+                true
+            }
+            tvSaveRename.setOnClickListener { saveRename() }
             appInfo.setOnClickListener { appInfoListener(appModel) }
             appDelete.setOnClickListener { appDeleteListener(appModel) }
             appMenuClose.setOnClickListener {
@@ -362,6 +334,17 @@ class AppDrawerAdapter(
                 appTitle.visibility = View.VISIBLE
             }
             appHide.setOnClickListener { appHideListener(appModel) }
+        }
+
+        // Unavailable actions still respond with an explanation.
+        private fun TextView.showAvailability(available: Boolean) {
+            if (context.isEinkDisplay()) {
+                val color = context.getColorFromAttr(if (available) R.attr.primaryColor else R.attr.primaryColorTrans50)
+                setTextColor(color)
+                TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(color))
+            } else {
+                alpha = if (available) 1f else 0.5f
+            }
         }
 
         private fun getAppName(context: Context, appPackage: String, user: UserHandle): String {

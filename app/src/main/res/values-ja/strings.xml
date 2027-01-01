@@ -130,7 +130,7 @@
     <string name="alignment_changed">配置を変更しました ✅</string>
     <string name="home_screen">ホーム画面</string>
     <string name="hey">やあ</string>
-    <string name="more_features">ウィジェットやフォルダなど…</string>
+    <string name="more_features">その他の機能…</string>
     <string name="new_year_wish">これまでのどの年よりも良い一年になりますように。明けましておめでとうございます！</string>
     <string name="new_year_wish_1">1月がどうだったかは関係ありません。これまで以上に良い結果を出すために、まだ今年の残りの期間があります。</string>
     <string name="cheers">乾杯!</string>
@@ -146,4 +146,20 @@
     <string name="unable_to_open_shortcut">ショートカットを開けません</string>
     <string name="unable_to_open_app_info">アプリ情報を開けません</string>
     <string name="bold_font">太字フォント</string>
+    <string name="lock_layout_description">画面をロック</string>
+    <string name="all_apps">すべてのアプリ</string>
+    <string name="select_an_app">アプリを選択してください</string>
+    <string name="cannot_hide_pinned_shortcuts">固定されたショートカットは非表示にできません</string>
+    <string name="settings">設定</string>
+    <string name="launcher_menu">Olauncher メニュー</string>
+    <string name="app_info">アプリ情報</string>
+    <string name="wallpaper">壁紙</string>
+    <string name="keep_current">現在のままにする</string>
+    <string name="theme_wallpaper_message">現在の壁紙をそのまま使いますか？それとも新しいテーマに合う単色の壁紙に変更しますか？</string>
+    <string name="bottom_alignment_on">下揃えをオンにしました</string>
+    <string name="bottom_alignment_off">下揃えをオフにしました</string>
+    <string name="bold_text_on">太字をオンにしました</string>
+    <string name="bold_text_off">太字をオフにしました</string>
+    <string name="private_space_lock">プライベート スペースをロック</string>
+    <string name="private_space_unlock">プライベート スペースのロックを解除</string>
 </resources> <!-- Japanese -->

@@ -132,7 +132,7 @@
     <string name="alignment_changed">अलाइनमेंट बदल गया ✅</string>
     <string name="home_screen">होम स्क्रीन</string>
     <string name="hey">नमस्ते</string>
-    <string name="more_features">विजेट, फ़ोल्डर और भी बहुत कुछ…</string>
+    <string name="more_features">और फीचर्स…</string>
     <string name="new_year_wish">यह साल पहले से कहीं बेहतर हो। नया साल मुबारक हो!</string>
     <string name="new_year_wish_1">जनवरी कैसा भी गया हो, इससे कोई फ़र्क नहीं पड़ता। पूरा साल अभी बाकी है, इसे पहले से बेहतर बनाने के लिए।</string>
     <string name="cheers">चियर्स!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">शॉर्टकट नहीं मिला</string>
     <string name="unable_to_open_shortcut">शॉर्टकट खोलने में असमर्थ</string>
     <string name="bold_font">बोल्ड फ़ॉन्ट</string>
+    <string name="lock_layout_description">स्क्रीन लॉक करें</string>
+    <string name="all_apps">सभी ऐप्लिकेशन</string>
+    <string name="select_an_app">कृपया कोई ऐप्लिकेशन चुनें</string>
+    <string name="cannot_hide_pinned_shortcuts">पिन किए गए शॉर्टकट छिपाए नहीं जा सकते</string>
+    <string name="settings">सेटिंग</string>
+    <string name="launcher_menu">Olauncher मेन्यू</string>
+    <string name="app_info">ऐप्लिकेशन की जानकारी</string>
+    <string name="wallpaper">वॉलपेपर</string>
+    <string name="keep_current">मौजूदा रखें</string>
+    <string name="theme_wallpaper_message">मौजूदा वॉलपेपर रखना है या नई थीम से मेल खाता एक ही रंग का वॉलपेपर लगाना है?</string>
+    <string name="bottom_alignment_on">नीचे की ओर अलाइनमेंट चालू है</string>
+    <string name="bottom_alignment_off">नीचे की ओर अलाइनमेंट बंद है</string>
+    <string name="bold_text_on">बोल्ड टेक्स्ट चालू है</string>
+    <string name="bold_text_off">बोल्ड टेक्स्ट बंद है</string>
+    <string name="private_space_lock">प्राइवेट स्पेस लॉक करें</string>
+    <string name="private_space_unlock">प्राइवेट स्पेस अनलॉक करें</string>
 </resources>

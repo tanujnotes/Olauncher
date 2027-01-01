@@ -131,7 +131,7 @@
     <string name="alignment_changed">Poravnanje promijenjeno ✅</string>
     <string name="home_screen">Početni ekran</string>
     <string name="hey">Bok</string>
-    <string name="more_features">Widgeti, mape i više…</string>
+    <string name="more_features">Više značajki…</string>
     <string name="new_year_wish">Neka je ova godina bolja od svih prije. Sretna nova godina!</string>
     <string name="new_year_wish_1">Nije važno kako je prošao siječanj. Još uvijek imate ostatak godine da budete bolji nego ikad.</string>
     <string name="cheers">Živjeli!</string>
@@ -147,4 +147,20 @@
     <string name="unable_to_open_shortcut">Prečac nije moguće otvoriti</string>
     <string name="unable_to_open_app_info">Nije moguće otvoriti informacije o aplikaciji</string>
     <string name="bold_font">Podebljani font</string>
+    <string name="lock_layout_description">Zaključaj zaslon</string>
+    <string name="all_apps">Sve aplikacije</string>
+    <string name="select_an_app">Odaberite aplikaciju</string>
+    <string name="cannot_hide_pinned_shortcuts">Prikvačeni prečaci ne mogu se sakriti</string>
+    <string name="settings">Postavke</string>
+    <string name="launcher_menu">Izbornik Olaunchera</string>
+    <string name="app_info">Informacije o aplikaciji</string>
+    <string name="wallpaper">Pozadina</string>
+    <string name="keep_current">Zadrži trenutačnu</string>
+    <string name="theme_wallpaper_message">Želite li zadržati trenutačnu pozadinu ili je zamijeniti jednobojnom pozadinom koja odgovara novoj temi?</string>
+    <string name="bottom_alignment_on">Uključeno je poravnanje prema dnu</string>
+    <string name="bottom_alignment_off">Isključeno je poravnanje prema dnu</string>
+    <string name="bold_text_on">Podebljani tekst je uključen</string>
+    <string name="bold_text_off">Podebljani tekst je isključen</string>
+    <string name="private_space_lock">Zaključaj privatni prostor</string>
+    <string name="private_space_unlock">Otključaj privatni prostor</string>
 </resources><!-- Croatian -->

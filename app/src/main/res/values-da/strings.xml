@@ -132,7 +132,7 @@
     <string name="alignment_changed">Justering ændret ✅</string>
     <string name="home_screen">Startskærm</string>
     <string name="hey">Hej</string>
-    <string name="more_features">Widgets, mapper og mere…</string>
+    <string name="more_features">Flere funktioner…</string>
     <string name="new_year_wish">Her er til et år, der bliver bedre end noget andet. Godt nytår!</string>
     <string name="new_year_wish_1">Det er lige meget, hvordan januar gik. Du har stadig resten af året til at gøre det bedre end nogensinde.</string>
     <string name="cheers">Skål!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">Genvej ikke fundet</string>
     <string name="unable_to_open_shortcut">Kan ikke åbne genvej</string>
     <string name="bold_font">Fed skrift</string>
+    <string name="lock_layout_description">Lås skærmen</string>
+    <string name="all_apps">Alle apps</string>
+    <string name="select_an_app">Vælg en app</string>
+    <string name="cannot_hide_pinned_shortcuts">Fastgjorte genveje kan ikke skjules</string>
+    <string name="settings">Indstillinger</string>
+    <string name="launcher_menu">Olauncher-menu</string>
+    <string name="app_info">Appoplysninger</string>
+    <string name="wallpaper">Baggrund</string>
+    <string name="keep_current">Behold nuværende</string>
+    <string name="theme_wallpaper_message">Vil du beholde din nuværende baggrund eller skifte til en ensfarvet baggrund, der passer til det nye tema?</string>
+    <string name="bottom_alignment_on">Justering til bunden er slået til</string>
+    <string name="bottom_alignment_off">Justering til bunden er slået fra</string>
+    <string name="bold_text_on">Fed skrift er slået til</string>
+    <string name="bold_text_off">Fed skrift er slået fra</string>
+    <string name="private_space_lock">Lås privat område</string>
+    <string name="private_space_unlock">Lås privat område op</string>
 </resources>

@@ -129,7 +129,7 @@
     <string name="alignment_changed">Alignement changé ✅</string>
     <string name="home_screen">Écran d\'accueil</string>
     <string name="hey">Salut</string>
-    <string name="more_features">Widgets, dossiers et plus…</string>
+    <string name="more_features">Plus de fonctionnalités…</string>
     <string name="new_year_wish">À une année meilleure que toutes les précédentes. Bonne année !</string>
     <string name="new_year_wish_1">Peu importe comment s\'est passé le mois de janvier. Vous avez encore le reste de l\'année pour faire mieux que jamais.</string>
     <string name="cheers">Santé!</string>
@@ -145,4 +145,20 @@
     <string name="unable_to_open_shortcut">Impossible d\'ouvrir le raccourci</string>
     <string name="unable_to_open_app_info">Impossible d\'ouvrir les informations sur l\'application</string>
     <string name="bold_font">Police en gras</string>
+    <string name="lock_layout_description">Verrouiller l’écran</string>
+    <string name="all_apps">Toutes les applications</string>
+    <string name="select_an_app">Sélectionnez une application</string>
+    <string name="cannot_hide_pinned_shortcuts">Impossible de masquer les raccourcis épinglés</string>
+    <string name="settings">Paramètres</string>
+    <string name="launcher_menu">Menu d’Olauncher</string>
+    <string name="app_info">Infos sur l’application</string>
+    <string name="wallpaper">Fond d’écran</string>
+    <string name="keep_current">Garder l’actuel</string>
+    <string name="theme_wallpaper_message">Voulez-vous garder votre fond d’écran actuel ou choisir un fond uni assorti au nouveau thème ?</string>
+    <string name="bottom_alignment_on">Alignement en bas activé</string>
+    <string name="bottom_alignment_off">Alignement en bas désactivé</string>
+    <string name="bold_text_on">Texte en gras activé</string>
+    <string name="bold_text_off">Texte en gras désactivé</string>
+    <string name="private_space_lock">Verrouiller l’espace privé</string>
+    <string name="private_space_unlock">Déverrouiller l’espace privé</string>
 </resources><!-- French -->

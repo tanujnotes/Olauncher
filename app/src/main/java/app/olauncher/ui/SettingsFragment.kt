@@ -1,22 +1,38 @@
 package app.olauncher.ui
 
 import android.app.admin.DevicePolicyManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
+import android.text.style.ClickableSpan
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.GridLayout
+import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.graphics.ColorUtils
+import androidx.core.net.toUri
 import androidx.core.os.bundleOf
+import androidx.core.text.buildSpannedString
+import androidx.core.text.inSpans
+import androidx.core.view.MenuCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -25,11 +41,11 @@ import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
-import app.olauncher.databinding.DialogNotWorkingBinding
 import app.olauncher.databinding.DialogTextSizeBinding
 import app.olauncher.databinding.FragmentSettingsBinding
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.createDialog
+import app.olauncher.helper.dpToPx
 import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.hideStatusBar
 import app.olauncher.helper.isAccessServiceEnabled
@@ -46,7 +62,9 @@ import app.olauncher.helper.OlDialog
 import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showStatusBar
 import app.olauncher.helper.showToast
+import app.olauncher.helper.trackPopup
 import app.olauncher.listener.DeviceAdmin
+import kotlin.math.roundToInt
 
 class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
@@ -57,7 +75,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
-    private val showPentastic = System.currentTimeMillis() % 2 == 0L
     private var dialog: OlDialog? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -77,6 +94,18 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         componentName = ComponentName(requireContext(), DeviceAdmin::class.java)
         checkAdminPermission()
 
+        if (requireContext().isEinkDisplay()) {
+            binding.root.setBackgroundColor(requireContext().getColor(R.color.white))
+            // The launcher always uses the light theme on e-ink.
+            (binding.appThemeText.parent as View).visibility = View.GONE
+        } else {
+            with(binding) {
+                scrollLayout.setGlassSections(launcherSection, homeSection, appearanceSection, gesturesSection)
+            }
+        }
+
+        configureStatusBarClip()
+        addFooterDivider()
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
         // Fork: no Pro upsell message.
         populateKeyboardText()
@@ -89,14 +118,50 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateTextSize()
         populateBoldFont()
         populateAlignment()
-        populateStatusBar()
         populateDateTime()
+        binding.gesturesSection.doOnLayout { section ->
+            // A long app name must leave room for the gesture label.
+            val half = (section.width - section.paddingLeft - section.paddingRight) / 2
+            binding.swipeLeftApp.maxWidth = half
+            binding.swipeRightApp.maxWidth = half
+        }
         populateSwipeApps()
         populateActionHints()
         initClickListeners()
         labelSettings()
         initObservers()
+    }
 
+    override fun onStart() {
+        super.onStart()
+        // Restored fragments can create views before the activity installs its window decor.
+        populateStatusBar()
+    }
+
+    private fun addFooterDivider() = with(binding.footer) {
+        val color = context.getColorFromAttr(R.attr.primaryColorTrans50)
+        val divider = if (context.isEinkDisplay()) {
+            ColorDrawable(color)
+        } else {
+            val clear = ColorUtils.setAlphaComponent(color, 0)
+            GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(clear, color, color, clear))
+        }
+        val density = resources.displayMetrics.density
+        val gap = (8 * density).roundToInt()
+        val thickness = (2 * density).roundToInt()
+        val overhang = (4 * density).roundToInt()
+        updatePadding(left = overhang, right = overhang, bottom = gap + thickness)
+        overlay.add(divider)
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            // Measure from the visible lettering, independent of the footer's tap area.
+            val bounds = Rect()
+            paint.getTextBounds(text.toString(), 0, text.length, bounds)
+            val lastLine = layout.lineCount - 1
+            val top = totalPaddingTop + layout.getLineBaseline(lastLine) + bounds.bottom + gap
+            val lineWidth = layout.getLineWidth(lastLine).roundToInt() + 2 * overhang
+            val left = (width - lineWidth) / 2
+            divider.setBounds(left, top, left + lineWidth, top + thickness)
+        }
     }
 
     override fun onClick(view: View) {
@@ -104,7 +169,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.olauncherHiddenApps -> showHiddenApps()
             R.id.moreFeatures -> viewModel.showDialog.postValue(Constants.Dialog.PRO_MESSAGE)
             R.id.screenTimeOnOff -> viewModel.showDialog.postValue(Constants.Dialog.DIGITAL_WELLBEING)
-            R.id.appInfo -> openAppInfo(requireContext(), Process.myUserHandle(), BuildConfig.APPLICATION_ID)
+            R.id.launcherMenu -> showLauncherMenu()
             R.id.setLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.toggleLock -> toggleLockMode()
             // Home button for recents feature disabled
@@ -123,25 +188,15 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.swipeLeftApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_LEFT_APP)
             R.id.swipeRightApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_RIGHT_APP)
 
-            R.id.aboutOlauncher -> {
-                prefs.aboutClicked = true
-                requireContext().openUrl(Constants.URL_ABOUT_OLAUNCHER)
-            }
+            R.id.aboutOlauncher -> requireContext().openUrl(Constants.URL_ABOUT_OLAUNCHER)
 
             R.id.share -> requireActivity().shareApp()
-            R.id.rate -> {
-                prefs.rateClicked = true
-                requireActivity().rateApp()
-            }
+            R.id.rate -> rateOlauncher()
 
             R.id.twitter -> requireContext().openUrl(Constants.URL_TWITTER_TANUJ)
             R.id.github -> requireContext().openUrl(Constants.URL_OLAUNCHER_GITHUB)
             R.id.privacy -> requireContext().openUrl(Constants.URL_OLAUNCHER_PRIVACY)
-            R.id.footer -> {
-                requireContext().openUrl(
-                    if (showPentastic) Constants.URL_PENTASTIC else Constants.URL_NTS
-                )
-            }
+            R.id.footer -> requireContext().openUrl(Constants.URL_OLAUNCHER_PRO)
         }
     }
 
@@ -169,9 +224,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun labelSettings() = with(binding) {
-        appInfo.contentDescription = getString(
-            R.string.accessibility_label_value, getString(R.string.app_name), getString(R.string.info)
-        )
         olauncherHiddenApps.contentDescription = getString(R.string.hidden_apps)
         // Each settings row has a label followed by a clickable value in both orientations.
         for (value in listOf(
@@ -190,7 +242,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun initClickListeners() {
         binding.olauncherHiddenApps.setOnClickListener(this)
-        binding.appInfo.setOnClickListener(this)
+        binding.launcherMenu.setOnClickListener(this)
         binding.setLauncher.setOnClickListener(this)
         binding.aboutOlauncher.setOnClickListener(this)
         binding.moreFeatures.setOnClickListener(this)
@@ -245,14 +297,66 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
+    private fun openProListing() {
+        val listing = Intent(Intent.ACTION_VIEW, Constants.URL_OLAUNCHER_PRO.toUri())
+        try {
+            startActivity(listing.setPackage("com.android.vending"))
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(listing.setPackage(null))
+            } catch (_: ActivityNotFoundException) {
+                requireContext().showToast(getString(R.string.unable_to_open_app))
+            }
+        }
+    }
+
+    private fun rateOlauncher() {
+        prefs.rateClicked = true
+        requireActivity().rateApp()
+    }
+
     // Popup menus
 
-    private fun showHomeAppsNumMenu(anchor: View) {
-        anchor.showPopupMenu(
-            configure = { menu ->
-                for (num in 0..8) menu.add(Menu.NONE, num, num, num.toString())
+    private fun showLauncherMenu() {
+        binding.launcherMenuAnchor.showPopupMenu(R.menu.launcher_actions) { item ->
+            when (item.itemId) {
+                R.id.menuAppInfo -> openAppInfo(requireContext(), Process.myUserHandle(), BuildConfig.APPLICATION_ID)
             }
-        ) { item -> updateHomeAppsNum(item.itemId) }
+        }
+    }
+
+    private fun showHomeAppsNumMenu(anchor: View) {
+        val context = anchor.context
+        val grid = GridLayout(context).apply { columnCount = 3 }
+        val popup = PopupWindow(context, null, androidx.appcompat.R.attr.popupMenuStyle)
+        val tracker = anchor.trackPopup(popup::dismiss) ?: return
+        val cellSize = 60.dpToPx()
+        for (num in 0..8) {
+            val button = Button(context, null, android.R.attr.borderlessButtonStyle).apply {
+                setTextAppearance(R.style.OlPopupMenuText)
+                setPadding(0, 0, 0, 0)
+                gravity = Gravity.CENTER
+                text = num.toString()
+                setOnClickListener {
+                    tracker.select {
+                        popup.dismiss()
+                        updateHomeAppsNum(num)
+                    }
+                }
+            }
+            grid.addView(button, cellSize, cellSize)
+        }
+        val padding = Rect()
+        popup.background.getPadding(padding)
+        popup.apply {
+            contentView = grid
+            width = grid.columnCount * cellSize + padding.left + padding.right
+            height = ViewGroup.LayoutParams.WRAP_CONTENT
+            isFocusable = true
+            isOutsideTouchable = true
+            setOnDismissListener { tracker.onDismiss() }
+            showAsDropDown(anchor, 0, -padding.top, Gravity.END)
+        }
     }
 
     private fun showDateTimeMenu(anchor: View) {
@@ -266,18 +370,20 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun showAlignmentMenu(anchor: View) {
+        val rtl = anchor.layoutDirection == View.LAYOUT_DIRECTION_RTL
         anchor.showPopupMenu(
             R.menu.alignment,
             configure = { menu ->
+                MenuCompat.setGroupDividerEnabled(menu, true)
                 menu.findItem(R.id.alignmentBottom).setTitle(
                     if (prefs.homeBottomAlignment) R.string.bottom_on else R.string.bottom_off
                 )
             }
         ) { item ->
             when (item.itemId) {
-                R.id.alignmentLeft -> viewModel.updateHomeAlignment(Gravity.START)
+                R.id.alignmentLeft -> viewModel.updateHomeAlignment(if (rtl) Gravity.END else Gravity.START)
                 R.id.alignmentCenter -> viewModel.updateHomeAlignment(Gravity.CENTER)
-                R.id.alignmentRight -> viewModel.updateHomeAlignment(Gravity.END)
+                R.id.alignmentRight -> viewModel.updateHomeAlignment(if (rtl) Gravity.START else Gravity.END)
                 R.id.alignmentBottom -> updateHomeBottomAlignment()
             }
         }
@@ -306,11 +412,10 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun showTextSizeDialog() {
-        var stepper: DialogTextSizeBinding? = null
-        val dialog = requireContext().createDialog(R.string.text_size, R.string.okay) { container ->
-            DialogTextSizeBinding.inflate(layoutInflater, container, false).also { stepper = it }.root
-        }
-        stepper?.apply {
+        val dialog = requireContext().createDialog(R.string.text_size, R.string.okay)
+        val stepper = DialogTextSizeBinding.inflate(dialog.layoutInflater)
+        dialog.setView(stepper.root)
+        stepper.apply {
             val current = pendingOrCurrentTextSizeScale()
             var maxScale = if (isTablet(requireContext()) || current > 1.5f) 2f else 1.5f
             textSizeCurrent.text = formatScale(current)
@@ -329,18 +434,21 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     // Play policy: prominent disclosure and an explicit Accept before sending the user to
     // accessibility settings. Not now, the close icon, back or tapping outside never count as consent.
     private fun showAccessibilityDialog() {
+        val help = object : ClickableSpan() {
+            override fun onClick(widget: View) = requireContext().openUrl(Constants.URL_DOUBLE_TAP)
+        }
         showDialog(
             requireContext().createDialog(
                 title = R.string.accessibility_permission,
                 action = R.string.accept,
-                message = R.string.accessibility_disclosure,
+                message = buildSpannedString {
+                    append(getText(R.string.accessibility_disclosure))
+                    append("\n\n")
+                    inSpans(help) { append(getText(R.string.not_working)) }
+                },
                 neutral = R.string.not_now,
                 onAction = { openAccessibilityService() },
-            ) { container ->
-                DialogNotWorkingBinding.inflate(layoutInflater, container, false).root.apply {
-                    setOnClickListener { requireContext().openUrl(Constants.URL_DOUBLE_TAP) }
-                }
-            }
+            )
         )
     }
 
@@ -366,9 +474,26 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
+    private fun configureStatusBarClip() = with(binding) {
+        val initialTop = scrollLayout.paddingTop
+        val shade = ColorDrawable(scrollLayout.outsideShade)
+        if (!root.context.isEinkDisplay()) root.overlay.add(shade)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val top = if (prefs.showStatusBar) {
+                insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+            } else 0
+            // Clip the viewport without shifting the first panel when the bar changes.
+            scrollView.updatePadding(top = top)
+            scrollLayout.updatePadding(top = (initialTop - top).coerceAtLeast(0))
+            shade.setBounds(0, 0, root.resources.displayMetrics.widthPixels, top)
+            insets
+        }
+    }
+
     private fun toggleStatusBar() {
         prefs.showStatusBar = !prefs.showStatusBar
         populateStatusBar()
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun populateStatusBar() {
@@ -557,7 +682,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             requireContext().createDialog(
                 title = R.string.wallpaper,
                 action = if (dark) R.string.black else R.string.white,
-                message = R.string.theme_wallpaper_message,
+                message = getText(R.string.theme_wallpaper_message),
                 neutral = R.string.keep_current,
                 onNeutral = { applyTheme(appTheme) },
                 onAction = {
@@ -583,6 +708,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private fun toggleBoldFont() {
         prefs.boldFont = !prefs.boldFont
         populateBoldFont()
+        requireContext().showToast(if (prefs.boldFont) R.string.bold_text_on else R.string.bold_text_off)
         requireActivity().recreate()
     }
 
@@ -615,13 +741,17 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         prefs.homeBottomAlignment = !prefs.homeBottomAlignment
         populateAlignment()
         viewModel.updateHomeAlignment(prefs.homeAlignment)
+        requireContext().showToast(
+            if (prefs.homeBottomAlignment) R.string.bottom_alignment_on else R.string.bottom_alignment_off
+        )
     }
 
     private fun populateAlignment() {
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         when (prefs.homeAlignment) {
-            Gravity.START -> binding.alignment.text = getString(R.string.left)
+            Gravity.START -> binding.alignment.text = getString(if (rtl) R.string.right else R.string.left)
             Gravity.CENTER -> binding.alignment.text = getString(R.string.center)
-            Gravity.END -> binding.alignment.text = getString(R.string.right)
+            Gravity.END -> binding.alignment.text = getString(if (rtl) R.string.left else R.string.right)
         }
     }
 
@@ -680,7 +810,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             requireContext().showToast(getString(R.string.long_press_to_enable))
             return
         }
-        viewModel.getAppList(true)
         findNavController().navigate(
             R.id.action_settingsFragment_to_appListFragment,
             bundleOf(Constants.Key.FLAG to flag)
@@ -688,8 +817,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun populateActionHints() {
-        if (prefs.aboutClicked.not())
-            binding.aboutOlauncher.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_info, 0)
         if (viewModel.isOlauncherDefault.value != true) return
         if (prefs.rateClicked.not() && prefs.toShowHintCounter > Constants.HINT_RATE_US && prefs.toShowHintCounter < Constants.HINT_RATE_US + 100)
             binding.rate.setCompoundDrawablesWithIntrinsicBounds(0, android.R.drawable.arrow_down_float, 0, 0)
@@ -712,7 +839,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     override fun onDestroy() {
-        viewModel.checkForMessages.call()
+        if (isRemoving) viewModel.checkForMessages.call()
         super.onDestroy()
     }
 }

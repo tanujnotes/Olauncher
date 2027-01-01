@@ -5,504 +5,424 @@
     android:id="@+id/mainActivityLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/primaryShadeDarkColor">
+    android:background="?attr/primaryColorInverseTrans50">
 
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginVertical="8dp"
-        android:fadingEdgeLength="48dp"
+        android:fillViewport="true"
         android:overScrollMode="never"
-        android:requiresFadingEdge="vertical"
         android:scrollbars="none">
 
-        <LinearLayout
+        <app.olauncher.ui.SettingsBackdrop
             android:id="@+id/scrollLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingVertical="64dp">
+            android:paddingTop="@dimen/settings_vertical_padding"
+            android:paddingBottom="@dimen/settings_vertical_padding">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:id="@+id/launcherSection"
+                style="@style/SettingsSection"
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
+                android:paddingEnd="0dp"
                 android:background="@drawable/rounded_rect_shade_color"
-                android:orientation="vertical"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="16dp">
+                android:orientation="vertical">
 
                 <FrameLayout
+                    android:layout_marginBottom="4dp"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="4dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:id="@+id/olauncherHiddenApps"
                         style="@style/TextLarge"
                         android:layout_width="wrap_content"
+                        android:layout_marginEnd="48dp"
+                        android:minHeight="48dp"
+                        android:gravity="start|center_vertical"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
                         android:text="@string/app_name" />
 
-                    <ImageView
-                        android:id="@+id/appInfo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                    <!-- Anchor the dropdown at the card text edge inside the button's tap area. -->
+                    <View
+                        android:id="@+id/launcherMenuAnchor"
+                        android:layout_width="1dp"
+                        android:layout_height="48dp"
                         android:layout_gravity="end|center_vertical"
-                        android:padding="4dp"
-                        android:src="@drawable/ic_info"
-                        app:tint="?attr/primaryColor" />
+                        android:layout_marginEnd="@dimen/settings_section_horizontal_padding" />
+
+                    <ImageButton
+                        android:id="@+id/launcherMenu"
+                        style="@style/SettingsMenuButton" />
                 </FrameLayout>
 
                 <TextView
                     android:id="@+id/setLauncher"
-                    style="@style/TextSmall"
+                    style="@style/SettingsLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="18dp"
-                    android:layout_marginBottom="8dp"
                     android:text="@string/set_as_default_launcher" />
 
                 <TextView
-                    android:id="@+id/moreFeatures"
-                    style="@style/TextSmall"
+                    android:id="@+id/aboutOlauncher"
+                    android:visibility="gone"
+                    style="@style/SettingsLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/more_features"                     android:visibility="gone"
-                />
+                    android:text="@string/about_olauncher" />
 
                 <TextView
-                    android:id="@+id/aboutOlauncher"
-                    style="@style/TextSmall"
+                    android:id="@+id/moreFeatures"
+                    android:visibility="gone"
+                    style="@style/SettingsLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"
-                    android:drawablePadding="8dp"
-                    android:gravity="center"
-                    android:text="@string/about_olauncher"                     android:visibility="gone"
-                />
+                    android:text="@string/more_features" />
 
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
+                android:id="@+id/homeSection"
+                style="@style/SettingsSection"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/rounded_rect_shade_color"
                 android:orientation="vertical"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="16dp"
                 tools:visibility="visible">
 
                 <TextView
-                    style="@style/TextLarge"
+                    style="@style/SettingsHeading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="4dp"
                     android:text="@string/home_screen"
                     android:textColor="?attr/primaryColor" />
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/apps_on_home_screen"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/homeAppsNum"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:paddingVertical="8dp"
-                        android:paddingStart="24dp"
-                        android:paddingEnd="8dp"
                         tools:text="@string/_8" />
-                </FrameLayout>
+                </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/show_date_time"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/dateTime"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/on" />
-                </FrameLayout>
+                </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/home_layout_alignment"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/alignment"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/left" />
-                </FrameLayout>
+                </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:id="@+id/screenTimeLayout"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="4dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/screen_time"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/screenTimeOnOff"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/off" />
-                </FrameLayout>
+                </LinearLayout>
 
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
+                android:id="@+id/appearanceSection"
+                style="@style/SettingsSection"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/rounded_rect_shade_color"
                 android:orientation="vertical"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="16dp"
                 tools:visibility="visible">
 
                 <TextView
-                    style="@style/TextLarge"
+                    style="@style/SettingsHeading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="4dp"
                     android:text="@string/appearance"
                     android:textColor="?attr/primaryColor" />
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginEnd="80dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/auto_show_keyboard"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/autoShowKeyboard"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/on" />
-                </FrameLayout>
+                </LinearLayout>
 
                 <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:baselineAligned="false"
-                    android:gravity="bottom"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:id="@+id/dailyWallpaperUrl"
-                        style="@style/TextSmall"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:paddingVertical="8dp"
                         android:text="@string/daily_wallpaper_update" />
 
                     <TextView
                         android:id="@+id/dailyWallpaper"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/off" />
                 </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/notification_bar"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/statusBar"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/off" />
-                </FrameLayout>
+                </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/theme_mode"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/appThemeText"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/dark" />
-                </FrameLayout>
+                </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/bold_font"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/boldFont"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
                         android:text="@string/off" />
-                </FrameLayout>
+                </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="4dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:paddingVertical="8dp"
                         android:text="@string/text_size"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/textSizeValue"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:paddingVertical="8dp"
-                        android:paddingStart="24dp"
-                        android:paddingEnd="8dp"
                         tools:text="1.0" />
-                </FrameLayout>
+                </LinearLayout>
 
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
+                android:id="@+id/gesturesSection"
+                style="@style/SettingsSection"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/rounded_rect_shade_color"
-                android:orientation="vertical"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="16dp">
+                android:orientation="vertical">
 
                 <TextView
-                    style="@style/TextLarge"
+                    style="@style/SettingsHeading"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="4dp"
                     android:text="@string/gestures"
                     android:textColor="?attr/primaryColor" />
 
                 <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginEnd="24dp"
-                        android:layout_weight="1"
-                        android:lines="1"
-                        android:paddingVertical="8dp"
                         android:text="@string/swipe_left_app"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/swipeLeftApp"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:lines="1"
-                        android:padding="8dp" />
+                        android:ellipsize="end"
+                        android:maxLines="2" />
                 </LinearLayout>
 
                 <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
                     <TextView
-                        style="@style/TextSmall"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginEnd="24dp"
-                        android:layout_weight="1"
-                        android:lines="1"
-                        android:paddingVertical="8dp"
                         android:text="@string/swipe_right_app"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/swipeRightApp"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:lines="1"
-                        android:padding="8dp" />
+                        android:ellipsize="end"
+                        android:maxLines="2" />
                 </LinearLayout>
 
-                <FrameLayout
+                <LinearLayout
+                    style="@style/SettingsRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="12dp"
                     android:visibility="visible">
 
                     <TextView
-                        style="@style/TextSmall"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingsLabel"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
                         android:text="@string/double_tap_to_lock_screen"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView
                         android:id="@+id/toggleLock"
-                        style="@style/TextSmallBold"
+                        style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:padding="10dp"
                         android:text="@string/off" />
-                </FrameLayout>
+                </LinearLayout>
 
                 <!-- Home button for recents feature disabled
                 <FrameLayout
@@ -533,76 +453,74 @@
                 -->
             </LinearLayout>
 
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center_horizontal"
-                android:orientation="horizontal"
-                android:visibility="gone">
+                android:layout_marginTop="12dp">
+
+                <androidx.constraintlayout.helper.widget.Flow
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    app:constraint_referenced_ids="privacy,share,rate,github,twitter"
+                    app:flow_horizontalStyle="packed"
+                    app:flow_wrapMode="chain"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/privacy"
-                    style="@style/TextSmall"
+                    android:visibility="gone"
+                    style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:padding="10dp"
                     android:text="@string/privacy" />
 
                 <TextView
                     android:id="@+id/share"
-                    style="@style/TextSmall"
+                    android:visibility="gone"
+                    style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:padding="10dp"
                     android:text="@string/share" />
 
                 <TextView
                     android:id="@+id/rate"
-                    style="@style/TextSmall"
+                    android:visibility="gone"
+                    style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:padding="10dp"
                     android:text="@string/rate" />
 
                 <TextView
                     android:id="@+id/github"
-                    style="@style/TextSmall"
+                    android:visibility="gone"
+                    style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:padding="10dp"
                     android:text="@string/github" />
 
                 <TextView
                     android:id="@+id/twitter"
-                    style="@style/TextSmall"
+                    android:visibility="gone"
+                    style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:padding="10dp"
                     android:text="@string/x_twitter" />
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <TextView
                 android:id="@+id/footer"
-                style="@style/TextSmall"
+                style="@style/TextSmallBold"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:letterSpacing="0.03"
-                android:padding="12dp"
-                android:text="@string/fork_note" />
+                android:minHeight="48dp"
+                android:text="@string/fork_note"
+                android:textStyle="bold" />
 
-        </LinearLayout>
+        </app.olauncher.ui.SettingsBackdrop>
 
     </ScrollView>
 

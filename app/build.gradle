@@ -17,8 +17,8 @@ android {
         applicationId "app.olauncher.peter"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 123
-        versionName "v6.11.5-peter6"
+        versionCode 125
+        versionName "v7.1.1-peter8"
 
         resourceConfigurations += ["en", "ar", "cs", "da", "de", "el", "es-rES", "es-rUS", "fa", "fi", "fr", "iw", "hi", "hr", "hu", "in", "it", "ja", "ko", "nb", "nl", "pl", "pt-rBR", "ro", "ru-rRU", "sv", "th", "tr", "uk", "ur", "vi", "zh", "zh-rTW"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

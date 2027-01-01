@@ -132,7 +132,7 @@
     <string name="alignment_changed">Đã thay đổi căn chỉnh ✅</string>
     <string name="home_screen">Màn hình chính</string>
     <string name="hey">Này</string>
-    <string name="more_features">Tiện ích, thư mục và hơn thế nữa…</string>
+    <string name="more_features">Thêm tính năng…</string>
     <string name="new_year_wish">Chúc một năm tốt đẹp hơn bất kỳ năm nào trước đây. Chúc mừng năm mới!</string>
     <string name="new_year_wish_1">Tháng Một đã trôi qua như thế nào không quan trọng. Bạn vẫn còn cả năm phía trước để làm tốt hơn bao giờ hết.</string>
     <string name="cheers">Cạn ly!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">Không tìm thấy lối tắt</string>
     <string name="unable_to_open_shortcut">Không thể mở lối tắt</string>
     <string name="bold_font">Phông chữ đậm</string>
+    <string name="lock_layout_description">Khóa màn hình</string>
+    <string name="all_apps">Tất cả ứng dụng</string>
+    <string name="select_an_app">Vui lòng chọn một ứng dụng</string>
+    <string name="cannot_hide_pinned_shortcuts">Không thể ẩn lối tắt đã ghim</string>
+    <string name="settings">Cài đặt</string>
+    <string name="launcher_menu">Trình đơn Olauncher</string>
+    <string name="app_info">Thông tin ứng dụng</string>
+    <string name="wallpaper">Hình nền</string>
+    <string name="keep_current">Giữ hình nền cũ</string>
+    <string name="theme_wallpaper_message">Bạn muốn giữ hình nền hiện tại hay chuyển sang nền đơn sắc phù hợp với giao diện mới?</string>
+    <string name="bottom_alignment_on">Đã bật căn dưới</string>
+    <string name="bottom_alignment_off">Đã tắt căn dưới</string>
+    <string name="bold_text_on">Đã bật chữ đậm</string>
+    <string name="bold_text_off">Đã tắt chữ đậm</string>
+    <string name="private_space_lock">Khóa không gian riêng tư</string>
+    <string name="private_space_unlock">Mở khóa không gian riêng tư</string>
 </resources>

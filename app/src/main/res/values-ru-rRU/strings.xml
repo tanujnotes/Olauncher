@@ -130,7 +130,7 @@
     <string name="alignment_changed">Выравнивание изменено ✅</string>
     <string name="home_screen">Главный экран</string>
     <string name="hey">Привет</string>
-    <string name="more_features">Виджеты, папки и другое…</string>
+    <string name="more_features">Больше функций…</string>
     <string name="new_year_wish">За год, который будет лучше всех предыдущих. С Новым годом!</string>
     <string name="new_year_wish_1">Неважно, как прошёл январь. У вас ещё есть остаток года, чтобы добиться большего, чем когда-либо.</string>
     <string name="cheers">Ваше здоровье!</string>
@@ -146,4 +146,20 @@
     <string name="unable_to_open_shortcut">Не удалось открыть ярлык</string>
     <string name="unable_to_open_app_info">Не удалось открыть информацию о приложении</string>
     <string name="bold_font">Жирный шрифт</string>
+    <string name="lock_layout_description">Заблокировать экран</string>
+    <string name="all_apps">Все приложения</string>
+    <string name="select_an_app">Выберите приложение</string>
+    <string name="cannot_hide_pinned_shortcuts">Закреплённые ярлыки нельзя скрыть</string>
+    <string name="settings">Настройки</string>
+    <string name="launcher_menu">Меню Olauncher</string>
+    <string name="app_info">О приложении</string>
+    <string name="wallpaper">Обои</string>
+    <string name="keep_current">Оставить текущие</string>
+    <string name="theme_wallpaper_message">Оставить текущие обои или заменить их однотонным фоном под цвет новой темы?</string>
+    <string name="bottom_alignment_on">Выравнивание по нижнему краю включено</string>
+    <string name="bottom_alignment_off">Выравнивание по нижнему краю отключено</string>
+    <string name="bold_text_on">Жирный шрифт включён</string>
+    <string name="bold_text_off">Жирный шрифт отключён</string>
+    <string name="private_space_lock">Заблокировать личное пространство</string>
+    <string name="private_space_unlock">Разблокировать личное пространство</string>
 </resources><!-- Russian -->

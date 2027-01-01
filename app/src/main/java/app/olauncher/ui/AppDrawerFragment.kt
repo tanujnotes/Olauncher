@@ -5,12 +5,16 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.text.Spannable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
+import android.view.animation.PathInterpolator
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
+import android.widget.Scroller
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
@@ -54,6 +58,7 @@ class AppDrawerFragment : BaseFragment() {
     private var cachedIsCjkKeyboard: Boolean? = null
 
     private var flag = Constants.FLAG_LAUNCH_APP
+    private val includeHiddenApps get() = flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_SWIPE_RIGHT_APP
     private var canRename = false
     private var currentAppList: List<AppModel>? = null
 
@@ -88,13 +93,13 @@ class AppDrawerFragment : BaseFragment() {
     private fun initViews() {
         if (flag == Constants.FLAG_HIDDEN_APPS)
             binding.search.queryHint = getString(R.string.hidden_apps)
-        else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_CALENDAR_APP || flag in Constants.FLAG_ADD_TO_FOLDER_1..Constants.FLAG_ADD_TO_FOLDER_8)
+        else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_SCREEN_TIME_APP || flag in Constants.FLAG_ADD_TO_FOLDER_1..Constants.FLAG_ADD_TO_FOLDER_8)
             binding.search.queryHint = getString(R.string.select_an_app)
-        binding.calculationResult.gravity = prefs.appLabelAlignment
+        binding.calculationResult.gravity = drawerGravity
         try {
             searchTextView = binding.search.findViewById(R.id.search_src_text)
             searchTextView?.apply {
-                gravity = prefs.appLabelAlignment
+                gravity = drawerGravity
                 // AppCompat fixes the editor at 36dp, which clips larger text.
                 val metrics = paint.fontMetricsInt
                 val required = metrics.bottom - metrics.top + paddingTop + paddingBottom
@@ -121,10 +126,8 @@ class AppDrawerFragment : BaseFragment() {
                     binding.calculationResult.performClick()
                 else if (query?.startsWith("!") == true)
                     requireContext().openUrl(Constants.URL_DUCK_SEARCH + query.replace(" ", "%20"))
-                else if (adapter.itemCount == 0)
+                else if (!adapter.launchFirstMatch(query.orEmpty()))
                     requireContext().openSearch(query?.trim())
-                else
-                    adapter.launchFirstInList()
                 return true
             }
 
@@ -146,6 +149,7 @@ class AppDrawerFragment : BaseFragment() {
 
     private fun showCalculation(result: String?) {
         val view = binding.calculationResult
+        searchTextView?.textDirection = if (result == null) View.TEXT_DIRECTION_FIRST_STRONG else View.TEXT_DIRECTION_LTR
         view.isVisible = result != null
         if (result == null) return
         view.text = getString(R.string.calculation_result, result)
@@ -184,10 +188,13 @@ class AppDrawerFragment : BaseFragment() {
         return result
     }
 
+    private val drawerGravity get() =
+        Gravity.getAbsoluteGravity(prefs.appLabelAlignment, resources.configuration.layoutDirection)
+
     private fun initAdapter() {
         adapter = AppDrawerAdapter(
             flag,
-            prefs.appLabelAlignment,
+            drawerGravity,
             appClickListener = { appModel ->
                 if (!isResumed || findNavController().currentDestination?.id != R.id.appListFragment)
                     return@AppDrawerAdapter
@@ -231,7 +238,7 @@ class AppDrawerFragment : BaseFragment() {
                         }
                     }
                 }
-                viewModel.getAppList()
+                viewModel.getAppList(includeHiddenApps)
             },
             appHideListener = { appModel ->
                 if (appModel is AppModel.PinnedShortcut) {
@@ -254,7 +261,7 @@ class AppDrawerFragment : BaseFragment() {
                     viewModel.showDialog.postValue(Constants.Dialog.HIDDEN)
                     findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
                 }
-                viewModel.getAppList()
+                viewModel.getAppList(includeHiddenApps)
                 if (flag == Constants.FLAG_HIDDEN_APPS && newSet.isNotEmpty()) viewModel.getHiddenApps()
             },
             appRenameListener = { appModel, renameLabel ->
@@ -264,7 +271,7 @@ class AppDrawerFragment : BaseFragment() {
                     else -> return@AppDrawerAdapter
                 }
                 prefs.setAppRenameLabel(identifier, renameLabel)
-                viewModel.getAppList()
+                viewModel.getAppList(includeHiddenApps)
             },
             privateSpaceLabel = getString(R.string.private_space),
             privateSpaceToggleListener = { locked ->
@@ -297,11 +304,34 @@ class AppDrawerFragment : BaseFragment() {
         binding.recyclerView.addOnScrollListener(getRecyclerViewOnScrollListener())
         binding.recyclerView.itemAnimator = null
         keepRenameVisible(binding.recyclerView)
-        if (requireContext().isEinkDisplay())
+        if (requireContext().isEinkDisplay()) {
+            increaseFlingFriction(binding.recyclerView)
             binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
-        else if (requireContext().isSystemAnimationsDisabled().not())
+            binding.recyclerView.isVerticalFadingEdgeEnabled = false
+            binding.root.background = null
+        } else if (requireContext().isSystemAnimationsDisabled().not())
             binding.recyclerView.layoutAnimation =
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
+    }
+
+    private fun increaseFlingFriction(list: RecyclerView) {
+        // RecyclerView doesn't expose its scroller's friction. Let Android calculate the
+        // trajectory at full release speed, while RecyclerView handles touches and list edges.
+        val scroller = Scroller(list.context, null, false).apply {
+            setFriction(2f * ViewConfiguration.getScrollFriction())
+        }
+        // Control points of Android's standard fling spline.
+        val spline = PathInterpolator(0.175f, 0.5f, 0.35f, 1f)
+        list.onFlingListener = object : RecyclerView.OnFlingListener() {
+            override fun onFling(velocityX: Int, velocityY: Int): Boolean {
+                val limit = list.maxFlingVelocity
+                val velocity = velocityY.coerceIn(-limit, limit)
+                scroller.fling(0, 0, 0, velocity, 0, 0, Int.MIN_VALUE, Int.MAX_VALUE)
+                if (scroller.finalY == 0) return false
+                list.smoothScrollBy(0, scroller.finalY, spline, scroller.duration)
+                return true
+            }
+        }
     }
 
     private fun keepRenameVisible(list: RecyclerView) {
@@ -340,7 +370,8 @@ class AppDrawerFragment : BaseFragment() {
                 }
             }
         } else {
-            viewModel.appList.observe(viewLifecycleOwner) {
+            val source = if (includeHiddenApps) viewModel.pickerApps else viewModel.appList
+            source.observe(viewLifecycleOwner) {
                 currentAppList = it
                 updateCombinedAppList()
             }
@@ -422,6 +453,7 @@ class AppDrawerFragment : BaseFragment() {
     override fun onStart() {
         super.onStart()
         cachedIsCjkKeyboard = null
+        if (includeHiddenApps) viewModel.getAppList(includeHiddenApps = true)
         binding.search.showKeyboard(prefs.autoShowKeyboard)
     }
 

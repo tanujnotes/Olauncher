@@ -132,7 +132,7 @@
     <string name="alignment_changed">Aliniere schimbată ✅</string>
     <string name="home_screen">Ecran de start</string>
     <string name="hey">Salut</string>
-    <string name="more_features">Widgeturi, dosare și altele…</string>
+    <string name="more_features">Mai multe funcții…</string>
     <string name="new_year_wish">Un an mai bun decât oricare altul. La mulți ani!</string>
     <string name="new_year_wish_1">Nu contează cum a fost ianuarie. Mai ai tot restul anului pentru a face mai bine ca niciodată.</string>
     <string name="cheers">Noroc!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">Comanda rapidă nu a fost găsită</string>
     <string name="unable_to_open_shortcut">Nu se poate deschide comanda rapidă</string>
     <string name="bold_font">Font îngroșat</string>
+    <string name="lock_layout_description">Blochează ecranul</string>
+    <string name="all_apps">Toate aplicațiile</string>
+    <string name="select_an_app">Selectează o aplicație</string>
+    <string name="cannot_hide_pinned_shortcuts">Comenzile rapide fixate nu pot fi ascunse</string>
+    <string name="settings">Setări</string>
+    <string name="launcher_menu">Meniul Olauncher</string>
+    <string name="app_info">Informații despre aplicație</string>
+    <string name="wallpaper">Imagine de fundal</string>
+    <string name="keep_current">Păstrează imaginea</string>
+    <string name="theme_wallpaper_message">Vrei să păstrezi imaginea de fundal actuală sau să folosești un fundal într-o singură culoare, asortat cu noua temă?</string>
+    <string name="bottom_alignment_on">Alinierea în partea de jos a fost activată</string>
+    <string name="bottom_alignment_off">Alinierea în partea de jos a fost dezactivată</string>
+    <string name="bold_text_on">Textul îngroșat a fost activat</string>
+    <string name="bold_text_off">Textul îngroșat a fost dezactivat</string>
+    <string name="private_space_lock">Blochează spațiul privat</string>
+    <string name="private_space_unlock">Deblochează spațiul privat</string>
 </resources>

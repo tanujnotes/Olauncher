@@ -134,7 +134,7 @@
     <string name="alignment_changed">چینش تغییر کرد ✅</string>
     <string name="home_screen">صفحهٔ اصلی</string>
     <string name="hey">سلام</string>
-    <string name="more_features">ابزارک‌ها، پوشه‌ها و بیشتر…</string>
+    <string name="more_features">قابلیت‌های بیشتر…</string>
     <string name="new_year_wish">به امید سالی بهتر از همیشه. سال نو مبارک!</string>
     <string name="new_year_wish_1">مهم نیست ژانویه چطور گذشت. هنوز بقیهٔ سال را فرصت دارید تا بهتر از همیشه عمل کنید.</string>
     <string name="cheers">به سلامتی!</string>
@@ -148,4 +148,17 @@
     <string name="invalid_shortcut">میان‌بر نامعتبر</string>
     <string name="shortcut_not_found">میان‌بر یافت نشد</string>
     <string name="unable_to_open_shortcut">باز کردن میان‌بر امکان‌پذیر نیست</string>
+    <string name="lock_layout_description">قفل کردن صفحه</string>
+    <string name="all_apps">همهٔ برنامه‌ها</string>
+    <string name="select_an_app">لطفاً یک برنامه انتخاب کنید</string>
+    <string name="cannot_hide_pinned_shortcuts">امکان پنهان کردن میان‌برهای سنجاق‌شده وجود ندارد</string>
+    <string name="settings">تنظیمات</string>
+    <string name="launcher_menu">منوی Olauncher</string>
+    <string name="app_info">اطلاعات برنامه</string>
+    <string name="bottom_alignment_on">تراز پایین فعال شد</string>
+    <string name="bottom_alignment_off">تراز پایین غیرفعال شد</string>
+    <string name="bold_text_on">متن پررنگ فعال شد</string>
+    <string name="bold_text_off">متن پررنگ غیرفعال شد</string>
+    <string name="private_space_lock">قفل کردن فضای خصوصی</string>
+    <string name="private_space_unlock">باز کردن قفل فضای خصوصی</string>
 </resources>

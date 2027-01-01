@@ -109,8 +109,8 @@
     <string name="roadmap">خريطة الطريق</string>
     <string name="date">تاريخ</string>
     <string name="date_only">التاريخ فقط</string>
-    <string name="bottom_on">المحاذاة لأسفل</string>
-    <string name="bottom_off">المحاذاة لأعلى</string>
+    <string name="bottom_on">المحاذاة لأسفل: مفعّلة</string>
+    <string name="bottom_off">المحاذاة لأسفل: متوقفة</string>
     <string name="please_set_olauncher_as_default_first">يرجى تعيين Olauncher كمشغل افتراضي أولاً</string>
     <string name="affiliate">الشراكة</string>
     <string name="app_not_found">التطبيق غير موجود</string>
@@ -128,7 +128,7 @@
     <string name="alignment_changed">تم تغيير المحاذاة ✅</string>
     <string name="home_screen">الشاشة الرئيسية</string>
     <string name="hey">مرحبا</string>
-    <string name="more_features">الأدوات والمجلدات والمزيد…</string>
+    <string name="more_features">مزايا إضافية…</string>
     <string name="new_year_wish">إليك عامًا أفضل من كل ما سبقه. سنة جديدة سعيدة!</string>
     <string name="new_year_wish_1">لا يهم كيف مضى شهر يناير. لا يزال لديك بقية العام لتقدم أداءً أفضل من أي وقت مضى.</string>
     <string name="cheers">بصحتك!</string>
@@ -144,4 +144,20 @@
     <string name="unable_to_open_shortcut">يتعذر فتح الاختصار</string>
     <string name="unable_to_open_app_info">تعذر فتح معلومات التطبيق</string>
     <string name="bold_font">خط عريض</string>
+    <string name="lock_layout_description">قفل الشاشة</string>
+    <string name="all_apps">كل التطبيقات</string>
+    <string name="select_an_app">اختر تطبيقًا</string>
+    <string name="cannot_hide_pinned_shortcuts">لا يمكن إخفاء الاختصارات المثبّتة</string>
+    <string name="settings">الإعدادات</string>
+    <string name="launcher_menu">قائمة Olauncher</string>
+    <string name="app_info">معلومات التطبيق</string>
+    <string name="wallpaper">الخلفية</string>
+    <string name="keep_current">الاحتفاظ بالحالية</string>
+    <string name="theme_wallpaper_message">هل تريد الاحتفاظ بخلفيتك الحالية أم استخدام خلفية بلون موحّد يناسب المظهر الجديد؟</string>
+    <string name="bottom_alignment_on">تم تفعيل المحاذاة لأسفل</string>
+    <string name="bottom_alignment_off">تم إيقاف المحاذاة لأسفل</string>
+    <string name="bold_text_on">تم تفعيل الخط العريض</string>
+    <string name="bold_text_off">تم إيقاف الخط العريض</string>
+    <string name="private_space_lock">قفل المساحة الخاصة</string>
+    <string name="private_space_unlock">فتح قفل المساحة الخاصة</string>
 </resources>

@@ -125,7 +125,7 @@
     <string name="alignment_changed">已變更對齊方式 ✅</string>
     <string name="home_screen">主畫面</string>
     <string name="hey">嗨</string>
-    <string name="more_features">小工具、資料夾等…</string>
+    <string name="more_features">更多功能…</string>
     <string name="new_year_wish">祝新的一年比以往都更美好。新年快樂！</string>
     <string name="new_year_wish_1">無論一月過得如何，今年剩下的日子仍能過得比以往更好。</string>
     <string name="cheers">乾杯！</string>
@@ -139,4 +139,21 @@
     <string name="invalid_shortcut">無效的捷徑</string>
     <string name="shortcut_not_found">找不到捷徑</string>
     <string name="unable_to_open_shortcut">無法開啟捷徑</string>
+    <string name="lock_layout_description">鎖定螢幕</string>
+    <string name="all_apps">所有應用程式</string>
+    <string name="select_an_app">請選取應用程式</string>
+    <string name="cannot_hide_pinned_shortcuts">無法隱藏已固定的捷徑</string>
+    <string name="settings">設定</string>
+    <string name="launcher_menu">Olauncher 選單</string>
+    <string name="app_info">應用程式資訊</string>
+    <string name="wallpaper">桌布</string>
+    <string name="keep_current">保留目前的桌布</string>
+    <string name="theme_wallpaper_message">要保留目前的桌布，還是改用與新主題相配的純色桌布？</string>
+    <string name="bottom_alignment_on">已開啟底部對齊</string>
+    <string name="bottom_alignment_off">已關閉底部對齊</string>
+    <string name="bold_text_on">已開啟粗體字</string>
+    <string name="bold_text_off">已關閉粗體字</string>
+    <string name="private_space_lock">鎖定私人空間</string>
+    <string name="private_space_unlock">解鎖私人空間</string>
+    <string name="remove">移除</string>
 </resources><!-- Chinese (Taiwan) -->

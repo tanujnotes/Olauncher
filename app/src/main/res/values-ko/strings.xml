@@ -124,7 +124,7 @@
     <string name="alignment_changed">정렬이 변경되었습니다 ✅</string>
     <string name="home_screen">홈 화면</string>
     <string name="hey">안녕하세요</string>
-    <string name="more_features">위젯, 폴더 등 더 많은 기능…</string>
+    <string name="more_features">더 많은 기능…</string>
     <string name="new_year_wish">올해가 그 어느 때보다 더 나은 해가 되길 바랍니다. 새해 복 많이 받으세요!</string>
     <string name="new_year_wish_1">1월이 어땠든 상관없습니다. 아직 한 해의 나머지가 남아 있으니 더 잘할 기회가 있습니다.</string>
     <string name="cheers">건배!</string>
@@ -139,4 +139,20 @@
     <string name="shortcut_not_found">바로가기를 찾을 수 없습니다</string>
     <string name="unable_to_open_shortcut">바로가기를 열 수 없습니다</string>
     <string name="bold_font">굵은 글꼴</string>
+    <string name="lock_layout_description">화면 잠금</string>
+    <string name="all_apps">모든 앱</string>
+    <string name="select_an_app">앱을 선택하세요</string>
+    <string name="cannot_hide_pinned_shortcuts">고정된 바로가기는 숨길 수 없습니다</string>
+    <string name="settings">설정</string>
+    <string name="launcher_menu">Olauncher 메뉴</string>
+    <string name="app_info">앱 정보</string>
+    <string name="wallpaper">배경화면</string>
+    <string name="keep_current">현재 설정 유지</string>
+    <string name="theme_wallpaper_message">현재 배경화면을 유지할까요, 아니면 새 테마에 어울리는 단색 배경화면으로 변경할까요?</string>
+    <string name="bottom_alignment_on">하단 정렬이 켜졌습니다</string>
+    <string name="bottom_alignment_off">하단 정렬이 꺼졌습니다</string>
+    <string name="bold_text_on">굵은 글씨가 켜졌습니다</string>
+    <string name="bold_text_off">굵은 글씨가 꺼졌습니다</string>
+    <string name="private_space_lock">개인 공간 잠금</string>
+    <string name="private_space_unlock">개인 공간 잠금 해제</string>
 </resources>

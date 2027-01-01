@@ -43,6 +43,7 @@ import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getChangedAppTheme
 import app.olauncher.helper.getUserHandleFromString
 import app.olauncher.helper.isAccessServiceEnabled
+import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isPackageInstalled
 import app.olauncher.helper.openAlarmApp
 import app.olauncher.helper.openCalendar
@@ -213,13 +214,11 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 MENU_CHANGE_APP -> showAppList(
                     Constants.FLAG_SET_HOME_APP_1 + location - 1,
                     prefs.getAppName(location).isNotEmpty(),
-                    true,
                 )
                 MENU_MAKE_FOLDER -> promptFolderName(location, existing = null)
                 MENU_ADD_APP -> showAppList(
                     Constants.FLAG_ADD_TO_FOLDER_1 + location - 1,
                     false,
-                    true,
                 )
                 MENU_EDIT_FOLDER -> folder?.let { editFolderApps(location, it) }
                 MENU_RENAME_FOLDER -> promptFolderName(location, existing = folder)
@@ -602,6 +601,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
         // If it's a shortcut, verify it still exists
         if (isShortcut) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return showEmptySlot(textView)
             val launcherApps = requireContext().getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
 
             // Query for the specific shortcut
@@ -752,8 +752,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         )
     }
 
-    private fun showAppList(flag: Int, rename: Boolean = false, includeHiddenApps: Boolean = false) {
-        viewModel.getAppList(includeHiddenApps)
+    private fun showAppList(flag: Int, rename: Boolean = false) {
+        if (flag == Constants.FLAG_LAUNCH_APP) viewModel.getAppList()
         try {
             findNavController().navigate(
                 R.id.action_mainFragment_to_appListFragment,
@@ -810,7 +810,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     }
 
     private fun changeAppTheme() {
-        if (prefs.dailyWallpaper.not()) return
+        if (!prefs.dailyWallpaper || requireContext().isEinkDisplay()) return
         val changedAppTheme = getChangedAppTheme(requireContext(), prefs.appTheme)
         prefs.appTheme = changedAppTheme
         if (prefs.dailyWallpaper) {

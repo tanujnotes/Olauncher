@@ -3,6 +3,10 @@
     <color name="colorPrimary">@android:color/white</color>
     <color name="colorPrimaryDark">@android:color/darker_gray</color>
     <color name="colorAccent">#FFEB3B</color>
+    <color name="eink_pressed">#CCCCCC</color>
+
+    <color name="dialog_surface_light">#FDFDFD</color>
+    <color name="dialog_surface_dark">#141416</color>
 
     <!--White-->
     <color name="white">#FFFFFF</color>
@@ -13,8 +17,6 @@
     <color name="whiteInverseTrans10">#1A000000</color>
     <color name="whiteInverseTrans25">#40000000</color>
     <color name="whiteInverseTrans50">#80000000</color>
-    <color name="whiteInverseTrans80">#CC000000</color>
-    <color name="whiteInverseTrans90">#E6000000</color>
 
     <!--Black-->
     <color name="black">#000000</color>
@@ -25,7 +27,5 @@
     <color name="blackInverseTrans10">#1AFFFFFF</color>
     <color name="blackInverseTrans25">#40FFFFFF</color>
     <color name="blackInverseTrans50">#80FFFFFF</color>
-    <color name="blackInverseTrans80">#CCFFFFFF</color>
-    <color name="blackInverseTrans90">#E6FFFFFF</color>
 
 </resources>

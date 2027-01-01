@@ -133,7 +133,7 @@
     <string name="alignment_changed">سیدھ بدل گئی ✅</string>
     <string name="home_screen">ہوم اسکرین</string>
     <string name="hey">السلام علیکم</string>
-    <string name="more_features">وجیٹس، فولڈرز اور بہت کچھ…</string>
+    <string name="more_features">مزید خصوصیات…</string>
     <string name="new_year_wish">دعا ہے کہ یہ سال پچھلے تمام سالوں سے بہتر ہو۔ نیا سال مبارک!</string>
     <string name="new_year_wish_1">جنوری جیسا بھی گزرا ہو، آپ کے پاس اب بھی پہلے سے بہتر کرنے کے لیے باقی سال ہے۔</string>
     <string name="cheers">خوش رہیں!</string>
@@ -149,4 +149,10 @@
     <string name="invalid_shortcut">شارٹ کٹ درست نہیں ہے</string>
     <string name="shortcut_not_found">شارٹ کٹ نہیں ملا</string>
     <string name="unable_to_open_shortcut">شارٹ کٹ نہیں کھل سکا</string>
+    <string name="launcher_menu">Olauncher مینو</string>
+    <string name="app_info">ایپ کی معلومات</string>
+    <string name="bottom_alignment_on">نیچے کی طرف سیدھ فعال ہو گئی ہے</string>
+    <string name="bottom_alignment_off">نیچے کی طرف سیدھ غیر فعال ہو گئی ہے</string>
+    <string name="bold_text_on">موٹا فونٹ فعال ہو گیا ہے</string>
+    <string name="bold_text_off">موٹا فونٹ غیر فعال ہو گیا ہے</string>
 </resources>

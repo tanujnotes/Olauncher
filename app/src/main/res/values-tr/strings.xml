@@ -131,7 +131,7 @@
     <string name="alignment_changed">Hizalama değiştirildi ✅</string>
     <string name="home_screen">Ana ekran</string>
     <string name="hey">Merhaba</string>
-    <string name="more_features">Widget’lar, klasörler ve daha fazlası…</string>
+    <string name="more_features">Daha fazla özellik…</string>
     <string name="new_year_wish">Öncekilerin hepsinden daha iyi bir yıl olsun. Mutlu yıllar!</string>
     <string name="new_year_wish_1">Ocak ayının nasıl geçtiği önemli değil. Her zamankinden daha iyisini yapmak için hala yılın geri kalanı var.</string>
     <string name="cheers">Şerefe!</string>
@@ -147,4 +147,20 @@
     <string name="unable_to_open_shortcut">Kısayol açılamıyor</string>
     <string name="unable_to_open_app_info">Uygulama bilgisi açılamıyor</string>
     <string name="bold_font">Kalın yazı tipi</string>
+    <string name="lock_layout_description">Ekranı kilitle</string>
+    <string name="all_apps">Tüm uygulamalar</string>
+    <string name="select_an_app">Lütfen bir uygulama seçin</string>
+    <string name="cannot_hide_pinned_shortcuts">Sabitlenmiş kısayollar gizlenemez</string>
+    <string name="settings">Ayarlar</string>
+    <string name="launcher_menu">Olauncher menüsü</string>
+    <string name="app_info">Uygulama bilgileri</string>
+    <string name="wallpaper">Duvar kâğıdı</string>
+    <string name="keep_current">Mevcut olanı koru</string>
+    <string name="theme_wallpaper_message">Mevcut duvar kâğıdınızı korumak mı yoksa yeni temaya uygun tek renkli bir arka plana geçmek mi istersiniz?</string>
+    <string name="bottom_alignment_on">Alta hizalama açıldı</string>
+    <string name="bottom_alignment_off">Alta hizalama kapatıldı</string>
+    <string name="bold_text_on">Kalın metin açıldı</string>
+    <string name="bold_text_off">Kalın metin kapatıldı</string>
+    <string name="private_space_lock">Özel alanı kilitle</string>
+    <string name="private_space_unlock">Özel alanın kilidini aç</string>
 </resources><!-- Turkish -->

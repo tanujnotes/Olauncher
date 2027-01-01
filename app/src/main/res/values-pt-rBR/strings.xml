@@ -131,7 +131,7 @@
     <string name="alignment_changed">Alinhamento alterado ✅</string>
     <string name="home_screen">Tela inicial</string>
     <string name="hey">Oi</string>
-    <string name="more_features">Widgets, pastas e mais…</string>
+    <string name="more_features">Mais recursos…</string>
     <string name="new_year_wish">A um ano melhor do que qualquer um anterior. Feliz ano novo!</string>
     <string name="new_year_wish_1">Não importa como foi janeiro. Você ainda tem o resto do ano para se sair melhor do que nunca.</string>
     <string name="cheers">Saúde!</string>
@@ -147,4 +147,20 @@
     <string name="unable_to_open_shortcut">Não é possível abrir o atalho</string>
     <string name="unable_to_open_app_info">Não é possível abrir as informações do aplicativo</string>
     <string name="bold_font">Fonte em negrito</string>
+    <string name="lock_layout_description">Bloquear tela</string>
+    <string name="all_apps">Todos os apps</string>
+    <string name="select_an_app">Selecione um app</string>
+    <string name="cannot_hide_pinned_shortcuts">Não é possível ocultar atalhos fixados</string>
+    <string name="settings">Configurações</string>
+    <string name="launcher_menu">Menu do Olauncher</string>
+    <string name="app_info">Informações do app</string>
+    <string name="wallpaper">Papel de parede</string>
+    <string name="keep_current">Manter atual</string>
+    <string name="theme_wallpaper_message">Quer manter o papel de parede atual ou trocar por um de cor sólida que combine com o novo tema?</string>
+    <string name="bottom_alignment_on">Alinhamento inferior ativado</string>
+    <string name="bottom_alignment_off">Alinhamento inferior desativado</string>
+    <string name="bold_text_on">Texto em negrito ativado</string>
+    <string name="bold_text_off">Texto em negrito desativado</string>
+    <string name="private_space_lock">Bloquear espaço privado</string>
+    <string name="private_space_unlock">Desbloquear espaço privado</string>
 </resources><!-- Portuguese -->

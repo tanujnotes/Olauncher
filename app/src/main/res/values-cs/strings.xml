@@ -132,7 +132,7 @@
     <string name="alignment_changed">Zarovnání změněno ✅</string>
     <string name="home_screen">Domovská obrazovka</string>
     <string name="hey">Ahoj</string>
-    <string name="more_features">Widgety, složky a další…</string>
+    <string name="more_features">Další funkce…</string>
     <string name="new_year_wish">Ať je tento rok lepší než kterýkoli předchozí. Šťastný nový rok!</string>
     <string name="new_year_wish_1">Nezáleží na tom, jaký byl leden. Zbytek roku máte pořád před sebou, abyste ho zvládli lépe než kdy dřív.</string>
     <string name="cheers">Na zdraví!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">Zástupce nenalezen</string>
     <string name="unable_to_open_shortcut">Zástupce nelze otevřít</string>
     <string name="bold_font">Tučné písmo</string>
+    <string name="lock_layout_description">Zamknout obrazovku</string>
+    <string name="all_apps">Všechny aplikace</string>
+    <string name="select_an_app">Vyberte aplikaci</string>
+    <string name="cannot_hide_pinned_shortcuts">Připnuté zkratky nelze skrýt</string>
+    <string name="settings">Nastavení</string>
+    <string name="launcher_menu">Nabídka Olauncher</string>
+    <string name="app_info">Informace o aplikaci</string>
+    <string name="wallpaper">Tapeta</string>
+    <string name="keep_current">Ponechat stávající</string>
+    <string name="theme_wallpaper_message">Chcete ponechat stávající tapetu, nebo použít jednobarevnou tapetu ladící s novým motivem?</string>
+    <string name="bottom_alignment_on">Zarovnání dolů zapnuto</string>
+    <string name="bottom_alignment_off">Zarovnání dolů vypnuto</string>
+    <string name="bold_text_on">Tučné písmo zapnuto</string>
+    <string name="bold_text_off">Tučné písmo vypnuto</string>
+    <string name="private_space_lock">Zamknout soukromý prostor</string>
+    <string name="private_space_unlock">Odemknout soukromý prostor</string>
 </resources>

@@ -23,8 +23,8 @@
     <string name="swipe_up_for_apps">1. החלקה כלפי מעלה תפתח את הרשימה של כל היישומים\n2. לפתיחת הגדרות מסך הבית יש ללחוץ לחיצה ארוכה מכל מקום על גבי המסך.</string>
     <string name="apps_on_home_screen">יישומים במסך הבית</string>
     <string name="daily_wallpaper_update">רקע חדש בכל יום</string>
-    <string name="left">ימין</string>
-    <string name="right">שמאל</string>
+    <string name="left">שמאל</string>
+    <string name="right">ימין</string>
     <string name="center">מרכז</string>
     <string name="home_layout_alignment">יישור היישומים</string>
     <string name="swipe_left_app">יישום לפתיחה בהחלקה שמאלה</string>
@@ -112,7 +112,7 @@
     <string name="adapter_hide">הסתרה</string>
     <string name="are_you_using_your_phone_or_is_your_phone_using_you">האם אתם משתמשים בטלפון, או שהוא משתמש בכם?</string>
     <string name="hey">היי</string>
-    <string name="more_features">ווידג׳טים, תיקיות ועוד…</string>
+    <string name="more_features">עוד תכונות…</string>
     <string name="new_year_wish">לעבר שנה טובה יותר מכל מה שקדם. שנה טובה!</string>
     <string name="new_year_wish_1">לא משנה איך עבר ינואר. עדיין יש לך את שאר השנה להצליח יותר מתמיד</string>
     <string name="cheers">לחיים!</string>
@@ -139,4 +139,20 @@
     <string name="unable_to_open_shortcut">לא ניתן לפתוח את קיצור הדרך</string>
     <string name="unable_to_open_app_info">אין אפשרות לפתוח את המידע על היישום</string>
     <string name="bold_font">גופן מודגש</string>
+    <string name="lock_layout_description">נעילת המסך</string>
+    <string name="all_apps">כל האפליקציות</string>
+    <string name="select_an_app">נא לבחור אפליקציה</string>
+    <string name="cannot_hide_pinned_shortcuts">לא ניתן להסתיר קיצורי דרך שהוצמדו</string>
+    <string name="settings">הגדרות</string>
+    <string name="launcher_menu">תפריט Olauncher</string>
+    <string name="app_info">פרטי האפליקציה</string>
+    <string name="wallpaper">טפט</string>
+    <string name="keep_current">שמירת הטפט הנוכחי</string>
+    <string name="theme_wallpaper_message">לשמור את הטפט הנוכחי או לעבור לטפט בצבע אחיד שמתאים לעיצוב החדש?</string>
+    <string name="bottom_alignment_on">יישור לתחתית הופעל</string>
+    <string name="bottom_alignment_off">יישור לתחתית הושבת</string>
+    <string name="bold_text_on">טקסט מודגש הופעל</string>
+    <string name="bold_text_off">טקסט מודגש הושבת</string>
+    <string name="private_space_lock">נעילת המרחב הפרטי</string>
+    <string name="private_space_unlock">ביטול נעילת המרחב הפרטי</string>
 </resources>

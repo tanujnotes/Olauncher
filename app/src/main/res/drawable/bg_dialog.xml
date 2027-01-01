@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Leave room above the gesture bar when a long message fills the window. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/rounded_rectangle_dark"
-    android:inset="20dp" />
+    android:insetTop="20dp"
+    android:insetBottom="20dp">
+    <shape android:shape="rectangle">
+        <solid android:color="?android:attr/colorBackgroundFloating" />
+        <corners android:radius="28dp" />
+    </shape>
+</inset>

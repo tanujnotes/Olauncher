@@ -36,19 +36,20 @@
         <item name="primaryColorTrans50">@color/blackTrans50</item>
         <item name="primaryColorTrans80">@color/blackTrans80</item>
         <item name="primaryColorInverseTrans50">@color/blackInverseTrans50</item>
-        <item name="primaryColorInverseTrans80">@color/blackInverseTrans80</item>
-        <item name="primaryColorInverseTrans90">@color/blackInverseTrans90</item>
         <item name="primaryShadeColor">@color/blackInverseTrans10</item>
         <item name="primaryShadeDarkColor">@color/blackInverseTrans25</item>
-        <item name="dialogShadeColor">@color/blackInverseTrans50</item>
 
         <item name="mainFontFamily">sans-serif-light</item>
 
         <!-- Popup menus and dialogs used by settings -->
+        <item name="popupSurfaceColor">@color/dialog_surface_light</item>
+        <item name="popupTextColor">#1A1A1B</item>
         <item name="popupMenuStyle">@style/OlPopupMenu</item>
         <item name="textAppearanceLargePopupMenu">@style/OlPopupMenuText</item>
         <item name="textAppearanceSmallPopupMenu">@style/OlPopupMenuText</item>
-        <item name="alertDialogTheme">@style/OlAlertDialog</item>
+        <item name="android:alertDialogTheme">@style/OlAlertDialogLight</item>
+        <item name="animateLayoutChanges">true</item>
+        <item name="dialogAnimation">@style/OlDialogAnimation</item>
 
     </style>
 
@@ -85,20 +86,26 @@
         <item name="primaryColorTrans50">@color/whiteTrans50</item>
         <item name="primaryColorTrans80">@color/whiteTrans80</item>
         <item name="primaryColorInverseTrans50">@color/whiteInverseTrans50</item>
-        <item name="primaryColorInverseTrans80">@color/whiteInverseTrans80</item>
-        <item name="primaryColorInverseTrans90">@color/whiteInverseTrans90</item>
         <item name="primaryShadeColor">@color/whiteInverseTrans10</item>
         <item name="primaryShadeDarkColor">@color/whiteInverseTrans25</item>
-        <item name="dialogShadeColor">@color/whiteInverseTrans50</item>
 
         <item name="mainFontFamily">sans-serif-light</item>
 
         <!-- Popup menus and dialogs used by settings -->
+        <item name="popupSurfaceColor">@color/dialog_surface_dark</item>
+        <item name="popupTextColor">#F6F6F7</item>
         <item name="popupMenuStyle">@style/OlPopupMenu</item>
         <item name="textAppearanceLargePopupMenu">@style/OlPopupMenuText</item>
         <item name="textAppearanceSmallPopupMenu">@style/OlPopupMenuText</item>
-        <item name="alertDialogTheme">@style/OlAlertDialog</item>
+        <item name="android:alertDialogTheme">@style/OlAlertDialogDark</item>
+        <item name="animateLayoutChanges">true</item>
+        <item name="dialogAnimation">@style/OlDialogAnimation</item>
 
+    </style>
+
+    <!-- Background blur requires a translucent window. Keep the starting theme unchanged. -->
+    <style name="WallpaperBlurOverlay">
+        <item name="android:windowIsTranslucent">true</item>
     </style>
 
     <!-- Applied over AppTheme when bold font is enabled -->
@@ -140,8 +147,10 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textDirection">ltr</item>
-        <item name="android:paddingHorizontal">24dp</item>
-        <item name="android:paddingVertical">@dimen/app_padding_vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">@dimen/app_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/app_padding_vertical</item>
         <item name="android:visibility">gone</item>
     </style>
 
@@ -163,25 +172,80 @@
 
     <!-- Popup menu anchored to a settings row -->
     <style name="OlPopupMenu" parent="Widget.AppCompat.PopupMenu">
-        <item name="android:popupBackground">@drawable/rounded_primary_gradient</item>
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
         <item name="android:popupElevation">8dp</item>
+        <item name="android:popupAnimationStyle">@style/NoWindowAnimation</item>
+        <item name="android:popupEnterTransition">@transition/settings_menu</item>
+        <item name="android:popupExitTransition">@transition/settings_menu</item>
     </style>
 
     <style name="OlPopupMenu.NoAnimation">
-        <item name="android:popupAnimationStyle">@style/NoWindowAnimation</item>
+        <item name="android:popupEnterTransition">@null</item>
+        <item name="android:popupExitTransition">@null</item>
     </style>
 
     <style name="OlPopupMenuText" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
-        <item name="android:textColor">?attr/primaryColor</item>
+        <item name="android:textColor">?attr/popupTextColor</item>
         <item name="android:textSize">@dimen/text_small</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <!-- Alert dialogs: the window only; content comes from layout/dialog_base.xml -->
-    <style name="OlAlertDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+    <!-- The launcher theme can differ from Android's current light/dark mode. -->
+    <style name="OlAlertDialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorBackgroundFloating">?attr/popupSurfaceColor</item>
+        <item name="android:textColorPrimary">?attr/popupTextColor</item>
+        <item name="android:textColorSecondary">#48484B</item>
         <item name="android:windowBackground">@drawable/bg_dialog</item>
         <item name="android:backgroundDimAmount">0.5</item>
-        <item name="android:windowAnimationStyle">@style/OlDialogAnimation</item>
+        <item name="android:windowAnimationStyle">?attr/dialogAnimation</item>
+        <item name="android:buttonBarStyle">@style/OlDialogButtonBar</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/OlDialogButton.Positive</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/OlDialogButton</item>
+    </style>
+
+    <style name="OlAlertDialogDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorBackgroundFloating">?attr/popupSurfaceColor</item>
+        <item name="android:textColorPrimary">?attr/popupTextColor</item>
+        <item name="android:textColorSecondary">#D2D2D5</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:backgroundDimAmount">0.5</item>
+        <item name="android:windowAnimationStyle">?attr/dialogAnimation</item>
+        <item name="android:buttonBarStyle">@style/OlDialogButtonBar</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/OlDialogButton.Positive</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/OlDialogButton</item>
+    </style>
+
+    <style name="OlDialogTitle" parent="TextLarge">
+        <item name="android:hyphenationFrequency">normal</item>
+        <item name="android:shadowRadius">0</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="OlDialogMessage" parent="TextSmall">
+        <item name="android:shadowRadius">0</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+        <item name="android:textColorLink">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="OlDialogButtonBar" parent="@android:style/Widget.Material.ButtonBar.AlertDialog">
+        <item name="android:paddingLeft">2dp</item>
+        <item name="android:paddingRight">2dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+
+    <style name="OlDialogButton" parent="@android:style/Widget.Material.Button.Borderless">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_small</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <style name="OlDialogButton.Positive">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
     <style name="OlDialogAnimation" parent="android:Animation">
@@ -189,14 +253,12 @@
         <item name="android:windowExitAnimation">@anim/dialog_exit</item>
     </style>
 
-    <style name="OlAlertDialog.NoAnimation">
-        <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
-    </style>
-
     <!-- Applied over AppTheme on e-ink displays or when system animations are off -->
     <style name="NoAnimationOverlay">
+        <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
+        <item name="animateLayoutChanges">false</item>
         <item name="popupMenuStyle">@style/OlPopupMenu.NoAnimation</item>
-        <item name="alertDialogTheme">@style/OlAlertDialog.NoAnimation</item>
+        <item name="dialogAnimation">@style/NoWindowAnimation</item>
     </style>
 
     <style name="NoWindowAnimation" parent="android:Animation">

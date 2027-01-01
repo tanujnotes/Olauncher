@@ -36,6 +36,8 @@ import app.olauncher.helper.hasBeenMinutes
 import app.olauncher.helper.isDaySince
 import app.olauncher.helper.isDefaultLauncher
 import app.olauncher.helper.OlDialog
+import app.olauncher.helper.WallpaperDimmer
+import app.olauncher.helper.WindowBlur
 import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isOlauncherDefault
 import app.olauncher.helper.isSystemAnimationsDisabled
@@ -80,10 +82,19 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
-        if (isEinkDisplay()) prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
+        val eink = isEinkDisplay()
+        if (eink) prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
         // Both palettes are unqualified, so a uiMode change cannot recolor newly inflated views.
         darkTheme = usesDarkTheme(prefs.appTheme, resources.configuration.uiMode)
         setTheme(if (darkTheme) R.style.LauncherDark else R.style.LauncherLight)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !eink) {
+            theme.applyStyle(R.style.WallpaperBlurOverlay, true)
+        }
+        if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
+        when {
+            eink -> theme.applyStyle(R.style.EinkOverlay, true)
+            isSystemAnimationsDisabled() -> theme.applyStyle(R.style.NoAnimationOverlay, true)
+        }
         super.onCreate(savedInstanceState)
         // Keep the wallpaper behind the status bar when the IME appears. The drawer
         // handles keyboard insets itself, including scrolling the rename field into view.
@@ -92,16 +103,26 @@ class MainActivity : AppCompatActivity() {
             window.setSoftInputMode(SOFT_INPUT_STATE_ALWAYS_HIDDEN or SOFT_INPUT_ADJUST_NOTHING)
         } else {
             @Suppress("DEPRECATION")
-            window.addFlags(FLAG_LAYOUT_NO_LIMITS or FLAG_TRANSLUCENT_STATUS or FLAG_TRANSLUCENT_NAVIGATION)
+            window.addFlags(if (eink) FLAG_LAYOUT_NO_LIMITS else
+                FLAG_LAYOUT_NO_LIMITS or FLAG_TRANSLUCENT_STATUS or FLAG_TRANSLUCENT_NAVIGATION)
         }
-        if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
-        if (isEinkDisplay() || isSystemAnimationsDisabled()) theme.applyStyle(R.style.NoAnimationOverlay, true)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         if (prefs.appTheme == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM && !prefs.dailyWallpaper)
             matchPlainWallpaperToTheme()
 
         navController = this.findNavController(R.id.nav_host_fragment)
+        if (darkTheme && !eink && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            // Above the plain wallpaper preset and below every destination's own shading.
+            lifecycle.addObserver(WallpaperDimmer(findViewById(R.id.nav_host_fragment)))
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !eink) {
+            val wallpaperBlur = WindowBlur(window)
+            lifecycle.addObserver(wallpaperBlur)
+            navController.addOnDestinationChangedListener { _, destination, _ ->
+                wallpaperBlur.setSettingsVisible(destination.id == R.id.settingsFragment)
+            }
+        }
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
         openDrawerOnResume = savedInstanceState == null && intent.action == openDrawerAction
 
@@ -209,7 +230,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        backToHomeScreen()
+        if (!isChangingConfigurations) backToHomeScreen()
         super.onStop()
     }
 
@@ -406,10 +427,12 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SourceLockedOrientationActivity")
     private fun setupOrientation() {
-        if (isTablet(this) || Build.VERSION.SDK_INT == Build.VERSION_CODES.O)
-            return
         // In Android 8.0, windowIsTranslucent cannot be used with screenOrientation=portrait
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.O) return
+        // A foldable keeps its activity's orientation request when switching displays.
+        val orientation = if (isTablet(this)) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        if (requestedOrientation != orientation) requestedOrientation = orientation
     }
 
     private fun backToHomeScreen() {

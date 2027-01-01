@@ -128,7 +128,7 @@
     <string name="alignment_changed">Alineación cambiada ✅</string>
     <string name="home_screen">Pantalla de inicio</string>
     <string name="hey">Hola</string>
-    <string name="more_features">Widgets, carpetas y más…</string>
+    <string name="more_features">Más funciones…</string>
     <string name="new_year_wish">Por un año mejor que cualquiera anterior. ¡Feliz año nuevo!</string>
     <string name="new_year_wish_1">No importa cómo haya ido enero. Todavía tiene el resto del año para hacerlo mejor que nunca.</string>
     <string name="cheers">¡Salud!</string>
@@ -144,4 +144,20 @@
     <string name="unable_to_open_shortcut">No se puede abrir el acceso directo</string>
     <string name="unable_to_open_app_info">No se puede abrir la información de la aplicación</string>
     <string name="bold_font">Fuente en negrita</string>
+    <string name="lock_layout_description">Bloquear pantalla</string>
+    <string name="all_apps">Todas las apps</string>
+    <string name="select_an_app">Selecciona una app</string>
+    <string name="cannot_hide_pinned_shortcuts">No se pueden ocultar los accesos directos fijados</string>
+    <string name="settings">Configuración</string>
+    <string name="launcher_menu">Menú de Olauncher</string>
+    <string name="app_info">Información de la app</string>
+    <string name="wallpaper">Fondo de pantalla</string>
+    <string name="keep_current">Conservar el actual</string>
+    <string name="theme_wallpaper_message">¿Quieres conservar el fondo de pantalla actual o cambiarlo por uno de color sólido que combine con el nuevo tema?</string>
+    <string name="bottom_alignment_on">Alineación inferior activada</string>
+    <string name="bottom_alignment_off">Alineación inferior desactivada</string>
+    <string name="bold_text_on">Negrita activada</string>
+    <string name="bold_text_off">Negrita desactivada</string>
+    <string name="private_space_lock">Bloquear espacio privado</string>
+    <string name="private_space_unlock">Desbloquear espacio privado</string>
 </resources><!-- Spanish -->

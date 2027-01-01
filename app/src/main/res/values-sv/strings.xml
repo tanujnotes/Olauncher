@@ -131,7 +131,7 @@
     <string name="alignment_changed">Justering ändrad ✅</string>
     <string name="home_screen">Startskärm</string>
     <string name="hey">Hej</string>
-    <string name="more_features">Widgetar, mappar och mer…</string>
+    <string name="more_features">Fler funktioner…</string>
     <string name="new_year_wish">För ett år bättre än alla tidigare. Gott nytt år!</string>
     <string name="new_year_wish_1">Det spelar ingen roll hur januari gick. Du har fortfarande resten av året på dig att göra bättre ifrån dig än någonsin.</string>
     <string name="cheers">Skål!</string>
@@ -147,4 +147,20 @@
     <string name="unable_to_open_shortcut">Det går inte att öppna genvägen</string>
     <string name="unable_to_open_app_info">Kunde inte öppna appinfon</string>
     <string name="bold_font">Fetstil</string>
+    <string name="lock_layout_description">Lås skärmen</string>
+    <string name="all_apps">Alla appar</string>
+    <string name="select_an_app">Välj en app</string>
+    <string name="cannot_hide_pinned_shortcuts">Det går inte att dölja fästa genvägar</string>
+    <string name="settings">Inställningar</string>
+    <string name="launcher_menu">Olauncher-meny</string>
+    <string name="app_info">Appinformation</string>
+    <string name="wallpaper">Bakgrund</string>
+    <string name="keep_current">Behåll nuvarande</string>
+    <string name="theme_wallpaper_message">Vill du behålla din nuvarande bakgrund eller byta till en enfärgad bakgrund som passar det nya temat?</string>
+    <string name="bottom_alignment_on">Justering mot nederkanten är på</string>
+    <string name="bottom_alignment_off">Justering mot nederkanten är av</string>
+    <string name="bold_text_on">Fetstil är på</string>
+    <string name="bold_text_off">Fetstil är av</string>
+    <string name="private_space_lock">Lås privat rum</string>
+    <string name="private_space_unlock">Lås upp privat rum</string>
 </resources><!-- Swedish -->

@@ -130,7 +130,7 @@
     <string name="alignment_changed">对齐已更改 ✅</string>
     <string name="home_screen">主屏幕</string>
     <string name="hey">嘿</string>
-    <string name="more_features">小组件、文件夹等…</string>
+    <string name="more_features">更多功能…</string>
     <string name="new_year_wish">愿新的一年胜过以往所有。新年快乐！</string>
     <string name="new_year_wish_1">一月过得如何并不重要。你还有一年的时间做到比以往任何时候都更好。</string>
     <string name="cheers">干杯!</string>
@@ -146,4 +146,20 @@
     <string name="unable_to_open_shortcut">无法打开快捷方式</string>
     <string name="unable_to_open_app_info">无法打开应用程序信息</string>
     <string name="bold_font">粗体字体</string>
+    <string name="lock_layout_description">锁定屏幕</string>
+    <string name="all_apps">所有应用</string>
+    <string name="select_an_app">请选择应用</string>
+    <string name="cannot_hide_pinned_shortcuts">无法隐藏已固定的快捷方式</string>
+    <string name="settings">设置</string>
+    <string name="launcher_menu">Olauncher 菜单</string>
+    <string name="app_info">应用信息</string>
+    <string name="wallpaper">壁纸</string>
+    <string name="keep_current">保留当前壁纸</string>
+    <string name="theme_wallpaper_message">要保留当前壁纸，还是换成与新主题相配的纯色壁纸？</string>
+    <string name="bottom_alignment_on">已开启底部对齐</string>
+    <string name="bottom_alignment_off">已关闭底部对齐</string>
+    <string name="bold_text_on">已开启粗体文字</string>
+    <string name="bold_text_off">已关闭粗体文字</string>
+    <string name="private_space_lock">锁定私密空间</string>
+    <string name="private_space_unlock">解锁私密空间</string>
 </resources><!-- Chinese -->

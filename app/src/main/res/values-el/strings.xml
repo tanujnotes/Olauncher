@@ -132,7 +132,7 @@
     <string name="alignment_changed">Η στοίχιση άλλαξε ✅</string>
     <string name="home_screen">Αρχική οθόνη</string>
     <string name="hey">Γεια</string>
-    <string name="more_features">Γραφικά στοιχεία, φάκελοι και άλλα…</string>
+    <string name="more_features">Περισσότερα χαρακτηριστικά…</string>
     <string name="new_year_wish">Σε μια χρονιά καλύτερη από κάθε άλλη. Καλή χρονιά!</string>
     <string name="new_year_wish_1">Δεν έχει σημασία πώς πήγε ο Ιανουάριος. Έχετε ακόμα τον υπόλοιπο χρόνο για να τα πάτε καλύτερα από ποτέ.</string>
     <string name="cheers">Στην υγειά μας!</string>
@@ -147,4 +147,20 @@
     <string name="shortcut_not_found">Η συντόμευση δεν βρέθηκε</string>
     <string name="unable_to_open_shortcut">Αδύνατο το άνοιγμα της συντόμευσης</string>
     <string name="bold_font">Έντονη γραμματοσειρά</string>
+    <string name="lock_layout_description">Κλείδωμα οθόνης</string>
+    <string name="all_apps">Όλες οι εφαρμογές</string>
+    <string name="select_an_app">Επιλέξτε μια εφαρμογή</string>
+    <string name="cannot_hide_pinned_shortcuts">Δεν είναι δυνατή η απόκρυψη καρφιτσωμένων συντομεύσεων</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="launcher_menu">Μενού Olauncher</string>
+    <string name="app_info">Πληροφορίες εφαρμογής</string>
+    <string name="wallpaper">Ταπετσαρία</string>
+    <string name="keep_current">Διατήρηση</string>
+    <string name="theme_wallpaper_message">Θέλετε να διατηρήσετε την τρέχουσα ταπετσαρία ή να επιλέξετε μια μονόχρωμη που ταιριάζει με το νέο θέμα;</string>
+    <string name="bottom_alignment_on">Η στοίχιση κάτω ενεργοποιήθηκε</string>
+    <string name="bottom_alignment_off">Η στοίχιση κάτω απενεργοποιήθηκε</string>
+    <string name="bold_text_on">Η έντονη γραφή ενεργοποιήθηκε</string>
+    <string name="bold_text_off">Η έντονη γραφή απενεργοποιήθηκε</string>
+    <string name="private_space_lock">Κλείδωμα ιδιωτικού χώρου</string>
+    <string name="private_space_unlock">Ξεκλείδωμα ιδιωτικού χώρου</string>
 </resources>
