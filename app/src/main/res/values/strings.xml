@@ -6,6 +6,9 @@
     <string name="select_an_app">Please select an app</string>
     <string name="cannot_hide_pinned_shortcuts">Hiding pinned shortcuts is not supported</string>
     <string name="settings">Settings</string>
+    <string name="launcher_menu">Olauncher menu</string>
+    <string name="pro" translatable="false">Pro</string>
+    <string name="app_info">App info</string>
     <string name="accessibility_label_value" translatable="false">%1$s, %2$s</string>
     <!-- Home button for recents feature disabled -->
     <!-- <string name="recents_layout_description" translatable="false">recents layout description to be used a unique id to show recent apps</string> -->

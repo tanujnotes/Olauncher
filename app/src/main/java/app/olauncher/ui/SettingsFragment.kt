@@ -1,6 +1,7 @@
 package app.olauncher.ui
 
 import android.app.admin.DevicePolicyManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -21,6 +22,7 @@ import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
@@ -121,7 +123,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.olauncherHiddenApps -> showHiddenApps()
             R.id.moreFeatures -> viewModel.showDialog.postValue(Constants.Dialog.PRO_MESSAGE)
             R.id.screenTimeOnOff -> viewModel.showDialog.postValue(Constants.Dialog.DIGITAL_WELLBEING)
-            R.id.appInfo -> openAppInfo(requireContext(), Process.myUserHandle(), BuildConfig.APPLICATION_ID)
+            R.id.launcherMenu -> showLauncherMenu()
             R.id.setLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.toggleLock -> toggleLockMode()
             // Home button for recents feature disabled
@@ -140,16 +142,10 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.swipeLeftApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_LEFT_APP)
             R.id.swipeRightApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_RIGHT_APP)
 
-            R.id.aboutOlauncher -> {
-                prefs.aboutClicked = true
-                requireContext().openUrl(Constants.URL_ABOUT_OLAUNCHER)
-            }
+            R.id.aboutOlauncher -> requireContext().openUrl(Constants.URL_ABOUT_OLAUNCHER)
 
             R.id.share -> requireActivity().shareApp()
-            R.id.rate -> {
-                prefs.rateClicked = true
-                requireActivity().rateApp()
-            }
+            R.id.rate -> rateOlauncher()
 
             R.id.twitter -> requireContext().openUrl(Constants.URL_TWITTER_TANUJ)
             R.id.github -> requireContext().openUrl(Constants.URL_OLAUNCHER_GITHUB)
@@ -182,9 +178,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun labelSettings() = with(binding) {
-        appInfo.contentDescription = getString(
-            R.string.accessibility_label_value, getString(R.string.app_name), getString(R.string.info)
-        )
         olauncherHiddenApps.contentDescription = getString(R.string.hidden_apps)
         // Each settings row has a label followed by a clickable value in both orientations.
         for (value in listOf(
@@ -203,7 +196,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun initClickListeners() {
         binding.olauncherHiddenApps.setOnClickListener(this)
-        binding.appInfo.setOnClickListener(this)
+        binding.launcherMenu.setOnClickListener(this)
         binding.setLauncher.setOnClickListener(this)
         binding.aboutOlauncher.setOnClickListener(this)
         binding.moreFeatures.setOnClickListener(this)
@@ -258,7 +251,36 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
+    private fun openProListing() {
+        val listing = Intent(Intent.ACTION_VIEW, Constants.URL_OLAUNCHER_PRO.toUri())
+        try {
+            startActivity(listing.setPackage("com.android.vending"))
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(listing.setPackage(null))
+            } catch (_: ActivityNotFoundException) {
+                requireContext().showToast(getString(R.string.unable_to_open_app))
+            }
+        }
+    }
+
+    private fun rateOlauncher() {
+        prefs.rateClicked = true
+        requireActivity().rateApp()
+    }
+
     // Popup menus
+
+    private fun showLauncherMenu() {
+        binding.launcherMenuAnchor.showPopupMenu(R.menu.launcher_actions) { item ->
+            when (item.itemId) {
+                R.id.menuPro -> openProListing()
+                R.id.menuRate -> rateOlauncher()
+                R.id.menuShare -> requireActivity().shareApp()
+                R.id.menuAppInfo -> openAppInfo(requireContext(), Process.myUserHandle(), BuildConfig.APPLICATION_ID)
+            }
+        }
+    }
 
     private fun showHomeAppsNumMenu(anchor: View) {
         val context = anchor.context
@@ -749,8 +771,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun populateActionHints() {
-        if (prefs.aboutClicked.not())
-            binding.aboutOlauncher.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_info, 0)
         if (viewModel.isOlauncherDefault.value != true) return
         if (prefs.rateClicked.not() && prefs.toShowHintCounter > Constants.HINT_RATE_US && prefs.toShowHintCounter < Constants.HINT_RATE_US + 100)
             binding.rate.setCompoundDrawablesWithIntrinsicBounds(0, android.R.drawable.arrow_down_float, 0, 0)

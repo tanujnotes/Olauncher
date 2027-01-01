@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menuPro"
+        android:title="@string/pro" />
+    <item
+        android:id="@+id/menuRate"
+        android:title="@string/rate" />
+    <item
+        android:id="@+id/menuShare"
+        android:title="@string/share" />
+    <item
+        android:id="@+id/menuAppInfo"
+        android:title="@string/app_info" />
+</menu>

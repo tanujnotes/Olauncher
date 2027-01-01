@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mainActivityLayout"
     android:layout_width="match_parent"
@@ -29,7 +28,7 @@
                 style="@style/SettingsSection"
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
-                android:paddingEnd="8dp"
+                android:paddingEnd="0dp"
                 android:background="@drawable/rounded_rect_shade_color"
                 android:orientation="vertical">
 
@@ -48,21 +47,23 @@
                         android:layout_height="wrap_content"
                         android:text="@string/app_name" />
 
-                    <ImageView
-                        android:id="@+id/appInfo"
-                        android:layout_width="48dp"
+                    <!-- Anchor the dropdown at the card text edge inside the button's tap area. -->
+                    <View
+                        android:id="@+id/launcherMenuAnchor"
+                        android:layout_width="1dp"
                         android:layout_height="48dp"
                         android:layout_gravity="end|center_vertical"
-                        android:padding="13dp"
-                        android:src="@drawable/ic_info"
-                        app:tint="?attr/primaryColor" />
+                        android:layout_marginEnd="@dimen/settings_section_horizontal_padding" />
+
+                    <ImageButton
+                        android:id="@+id/launcherMenu"
+                        style="@style/SettingsMenuButton" />
                 </FrameLayout>
 
                 <TextView
                     android:id="@+id/setLauncher"
                     style="@style/SettingsLink"
                     android:layout_width="wrap_content"
-                    android:layout_marginEnd="12dp"
                     android:layout_height="wrap_content"
                     android:text="@string/set_as_default_launcher" />
 
@@ -70,7 +71,6 @@
                     android:id="@+id/moreFeatures"
                     style="@style/SettingsLink"
                     android:layout_width="wrap_content"
-                    android:layout_marginEnd="12dp"
                     android:layout_height="wrap_content"
                     android:text="@string/more_features" />
 
@@ -78,9 +78,7 @@
                     android:id="@+id/aboutOlauncher"
                     style="@style/SettingsLink"
                     android:layout_width="wrap_content"
-                    android:layout_marginEnd="12dp"
                     android:layout_height="wrap_content"
-                    android:drawablePadding="8dp"
                     android:text="@string/about_olauncher" />
 
             </LinearLayout>
