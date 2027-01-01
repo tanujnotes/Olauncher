@@ -5,8 +5,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.os.Build
 import android.util.AttributeSet
+import android.view.RoundedCorner
 import android.view.View
+import android.view.WindowInsets
 import android.widget.LinearLayout
 import app.olauncher.R
 import app.olauncher.helper.getColorFromAttr
@@ -20,6 +23,7 @@ class SettingsBackdrop(context: Context, attrs: AttributeSet) : LinearLayout(con
         alpha = if (dark) 51 else 31 // 20% or 12%
     }
     val outsideShade: Int get() = shade.color
+    private var panelRadius = glassRadiusPx(0, resources.displayMetrics.density)
     private var sections = emptyList<Pair<View, SettingsGlassDrawable>>()
 
     fun setGlassSections(vararg panels: View) {
@@ -29,6 +33,24 @@ class SettingsBackdrop(context: Context, attrs: AttributeSet) : LinearLayout(con
             panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> invalidate() }
             panel to SettingsGlassDrawable(context)
         }
+    }
+
+    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && sections.isNotEmpty()) {
+            // Use one radius for every panel, even when only some corners are reported.
+            val screenRadius = maxOf(
+                insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0,
+                insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0,
+                insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0,
+                insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
+            )
+            val radius = glassRadiusPx(screenRadius, resources.displayMetrics.density)
+            if (panelRadius != radius) {
+                panelRadius = radius
+                invalidate()
+            }
+        }
+        return super.onApplyWindowInsets(insets)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -41,11 +63,7 @@ class SettingsBackdrop(context: Context, attrs: AttributeSet) : LinearLayout(con
         for ((panel, rim) in sections) {
             if (panel.visibility != VISIBLE) continue
             rim.setBounds(panel.left, panel.top, panel.right, panel.bottom)
-            val radius = rim.cornerRadius
-            shadePath.addRoundRect(
-                panel.left.toFloat(), panel.top.toFloat(), panel.right.toFloat(), panel.bottom.toFloat(),
-                radius, radius, Path.Direction.CW
-            )
+            rim.addOutlineTo(shadePath, panelRadius)
         }
         canvas.drawPath(shadePath, shade)
         for ((panel, rim) in sections) {
