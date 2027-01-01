@@ -4,23 +4,22 @@
     android:id="@+id/mainActivityLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/primaryShadeDarkColor">
+    android:background="?attr/primaryColorInverseTrans50">
 
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fadingEdgeLength="24dp"
+        android:fillViewport="true"
         android:overScrollMode="never"
-        android:paddingHorizontal="100dp"
-        android:requiresFadingEdge="vertical"
         android:scrollbars="none">
 
-        <LinearLayout
+        <app.olauncher.ui.SettingsBackdrop
             android:id="@+id/scrollLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingHorizontal="100dp"
             android:paddingVertical="56dp">
 
             <LinearLayout
@@ -28,6 +27,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
+                android:id="@+id/launcherSection"
                 android:background="@drawable/rounded_rect_shade_color"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -91,6 +91,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="12dp"
+                android:id="@+id/homeSection"
                 android:background="@drawable/rounded_rect_shade_color"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -210,6 +211,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="12dp"
+                android:id="@+id/appearanceSection"
                 android:background="@drawable/rounded_rect_shade_color"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -383,6 +385,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
+                android:id="@+id/gesturesSection"
                 android:background="@drawable/rounded_rect_shade_color"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -572,7 +575,7 @@
                 android:text="@string/olauncher_pro"
                 android:textStyle="bold" />
 
-        </LinearLayout>
+        </app.olauncher.ui.SettingsBackdrop>
 
     </ScrollView>
 

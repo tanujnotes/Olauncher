@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -24,6 +25,9 @@ import androidx.core.os.bundleOf
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.view.MenuCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -84,6 +88,13 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         componentName = ComponentName(requireContext(), DeviceAdmin::class.java)
         checkAdminPermission()
 
+        if (!requireContext().isEinkDisplay()) {
+            with(binding) {
+                scrollLayout.setGlassSections(launcherSection, homeSection, appearanceSection, gesturesSection)
+            }
+        }
+
+        configureStatusBarClip()
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
         populateProMessage()
         populateKeyboardText()
@@ -395,9 +406,26 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
+    private fun configureStatusBarClip() = with(binding) {
+        val initialTop = scrollLayout.paddingTop
+        val shade = ColorDrawable(scrollLayout.outsideShade)
+        if (!root.context.isEinkDisplay()) root.overlay.add(shade)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val top = if (prefs.showStatusBar) {
+                insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+            } else 0
+            // Clip the viewport without shifting the first panel when the bar changes.
+            scrollView.updatePadding(top = top)
+            scrollLayout.updatePadding(top = (initialTop - top).coerceAtLeast(0))
+            shade.setBounds(0, 0, root.resources.displayMetrics.widthPixels, top)
+            insets
+        }
+    }
+
     private fun toggleStatusBar() {
         prefs.showStatusBar = !prefs.showStatusBar
         populateStatusBar()
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun populateStatusBar() {
