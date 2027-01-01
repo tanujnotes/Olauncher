@@ -1,32 +1,40 @@
 package app.olauncher.helper
 
+import android.app.AlertDialog
 import android.content.Context
+import android.content.DialogInterface.BUTTON_NEUTRAL
+import android.content.DialogInterface.BUTTON_POSITIVE
+import android.os.Bundle
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
+import android.widget.TextView
 import androidx.annotation.MenuRes
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
-import androidx.core.view.isVisible
+import androidx.core.text.getSpans
+import app.olauncher.R
 import app.olauncher.data.Prefs
-import app.olauncher.databinding.DialogBaseBinding
+import app.olauncher.databinding.DialogTitleBinding
+import kotlin.math.roundToInt
 
 /**
  * Shows a popup menu hanging off the end edge of this view.
- * [configure] can add or tweak items before the menu is shown.
+ * [configure] can tweak items before the menu is shown.
  */
 fun View.showPopupMenu(
-    @MenuRes menuRes: Int = 0,
+    @MenuRes menuRes: Int,
     configure: (Menu) -> Unit = {},
     onItemClick: (MenuItem) -> Unit,
 ): PopupMenu {
     val popup = PopupMenu(context, this, Gravity.END)
-    if (menuRes != 0) popup.menuInflater.inflate(menuRes, popup.menu)
+    popup.menuInflater.inflate(menuRes, popup.menu)
     configure(popup.menu)
     popup.setOnMenuItemClickListener { item ->
         onItemClick(item)
@@ -36,13 +44,24 @@ fun View.showPopupMenu(
     return popup
 }
 
-/**
- * App dialog: shows without bringing back a hidden status bar, and blurs the
- * screen behind it on Android 12+, fading blur and dialog out together on dismiss.
- */
+/** Native dialog that respects the launcher's status bar setting. */
 class OlDialog(context: Context) : AlertDialog(context) {
 
-    private var blur: WindowBlur? = null
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val resources = context.resources
+        val width = (resources.configuration.screenWidthDp - 48).coerceIn(1, 364)
+        window?.setLayout((width * resources.displayMetrics.density).roundToInt(), WRAP_CONTENT)
+
+        findViewById<TextView>(android.R.id.message)?.apply {
+            setTextAppearance(R.style.OlDialogMessage)
+            setLineSpacing(3.dpToPx().toFloat(), 1f)
+            setPadding(24.dpToPx(), 4.dpToPx(), 24.dpToPx(), 12.dpToPx())
+            if ((text as? Spanned)?.getSpans<ClickableSpan>()?.isNotEmpty() == true) {
+                movementMethod = LinkMovementMethod.getInstance()
+            }
+        }
+    }
 
     fun showRespectingStatusBar() {
         val window = window
@@ -54,55 +73,28 @@ class OlDialog(context: Context) : AlertDialog(context) {
             window.hideStatusBar()
             window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         }
-        blur = window?.let { WindowBlur(it).apply { fadeIn() } }
-    }
-
-    override fun dismiss() {
-        val blur = blur ?: return super.dismiss()
-        this.blur = null
-        blur.fadeOut { super.dismiss() }
     }
 }
 
-/**
- * Builds a dialog using the app's own layout: a title row with a close icon,
- * an optional [message] or custom [content], and a text [action] at the end.
- * [content] receives the container so the inflated view keeps its XML margins.
- */
+/** Keep the close control in the title. Android owns the message, scrolling and actions. */
 fun Context.createDialog(
     @StringRes title: Int,
     @StringRes action: Int,
-    @StringRes message: Int = 0,
+    message: CharSequence? = null,
     @StringRes neutral: Int = 0,
     onNeutral: () -> Unit = {},
     onAction: () -> Unit = {},
-    content: ((ViewGroup) -> View)? = null,
 ): OlDialog {
     val dialog = OlDialog(this)
-    val binding = DialogBaseBinding.inflate(LayoutInflater.from(dialog.context))
+    val binding = DialogTitleBinding.inflate(dialog.layoutInflater)
     binding.tvTitle.setText(title)
-    binding.tvAction.setText(action)
-    if (message != 0) {
-        binding.tvMessage.setText(message)
-        binding.tvMessage.isVisible = true
-    }
-    if (neutral != 0) {
-        binding.tvNeutral.setText(neutral)
-        binding.tvNeutral.isVisible = true
-    }
-    content?.let {
-        binding.contentContainer.addView(it(binding.contentContainer))
-        binding.contentContainer.isVisible = true
-    }
-    dialog.setView(binding.root)
     binding.ivClose.setOnClickListener { dialog.dismiss() }
-    binding.tvNeutral.setOnClickListener {
-        onNeutral()
-        dialog.dismiss()
-    }
-    binding.tvAction.setOnClickListener {
-        onAction()
-        dialog.dismiss()
+    dialog.setCustomTitle(binding.root)
+    dialog.setCanceledOnTouchOutside(true)
+    if (message != null) dialog.setMessage(message)
+    dialog.setButton(BUTTON_POSITIVE, getText(action)) { _, _ -> onAction() }
+    if (neutral != 0) {
+        dialog.setButton(BUTTON_NEUTRAL, getText(neutral)) { _, _ -> onNeutral() }
     }
     return dialog
 }
@@ -114,7 +106,7 @@ fun Context.showMessageDialog(
     @StringRes action: Int,
     onAction: () -> Unit,
 ): OlDialog {
-    val dialog = createDialog(title, action, message = message, onAction = onAction)
+    val dialog = createDialog(title, action, message = getText(message), onAction = onAction)
     dialog.showRespectingStatusBar()
     return dialog
 }

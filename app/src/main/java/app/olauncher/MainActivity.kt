@@ -36,6 +36,7 @@ import app.olauncher.helper.hasBeenMinutes
 import app.olauncher.helper.isDaySince
 import app.olauncher.helper.isDefaultLauncher
 import app.olauncher.helper.OlDialog
+import app.olauncher.helper.WindowBlur
 import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isOlauncherDefault
 import app.olauncher.helper.isSystemAnimationsDisabled
@@ -84,6 +85,9 @@ class MainActivity : AppCompatActivity() {
         // Both palettes are unqualified, so a uiMode change cannot recolor newly inflated views.
         darkTheme = usesDarkTheme(prefs.appTheme, resources.configuration.uiMode)
         setTheme(if (darkTheme) R.style.LauncherDark else R.style.LauncherLight)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isEinkDisplay()) {
+            theme.applyStyle(R.style.WallpaperBlurOverlay, true)
+        }
         super.onCreate(savedInstanceState)
         // Keep the wallpaper behind the status bar when the IME appears. The drawer
         // handles keyboard insets itself, including scrolling the rename field into view.
@@ -102,6 +106,13 @@ class MainActivity : AppCompatActivity() {
             matchPlainWallpaperToTheme()
 
         navController = this.findNavController(R.id.nav_host_fragment)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isEinkDisplay()) {
+            val wallpaperBlur = WindowBlur(window)
+            lifecycle.addObserver(wallpaperBlur)
+            navController.addOnDestinationChangedListener { _, destination, _ ->
+                wallpaperBlur.setSettingsVisible(destination.id == R.id.settingsFragment)
+            }
+        }
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
         openDrawerOnResume = savedInstanceState == null && intent.action == openDrawerAction
 

@@ -4,19 +4,26 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
+import android.text.style.ClickableSpan
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.GridLayout
+import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
+import androidx.core.text.buildSpannedString
+import androidx.core.text.inSpans
+import androidx.core.view.MenuCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -25,11 +32,11 @@ import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
-import app.olauncher.databinding.DialogNotWorkingBinding
 import app.olauncher.databinding.DialogTextSizeBinding
 import app.olauncher.databinding.FragmentSettingsBinding
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.createDialog
+import app.olauncher.helper.dpToPx
 import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.hideStatusBar
 import app.olauncher.helper.isAccessServiceEnabled
@@ -58,6 +65,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
     private var dialog: OlDialog? = null
+    private var homeAppsMenu: PopupWindow? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
@@ -242,11 +250,35 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     // Popup menus
 
     private fun showHomeAppsNumMenu(anchor: View) {
-        anchor.showPopupMenu(
-            configure = { menu ->
-                for (num in 0..8) menu.add(Menu.NONE, num, num, num.toString())
+        val context = anchor.context
+        val grid = GridLayout(context).apply { columnCount = 3 }
+        val popup = PopupWindow(context, null, androidx.appcompat.R.attr.popupMenuStyle)
+        val cellSize = 60.dpToPx()
+        for (num in 0..8) {
+            val button = Button(context, null, android.R.attr.borderlessButtonStyle).apply {
+                setTextAppearance(R.style.OlPopupMenuText)
+                setPadding(0, 0, 0, 0)
+                gravity = Gravity.CENTER
+                text = num.toString()
+                setOnClickListener {
+                    popup.dismiss()
+                    updateHomeAppsNum(num)
+                }
             }
-        ) { item -> updateHomeAppsNum(item.itemId) }
+            grid.addView(button, cellSize, cellSize)
+        }
+        val padding = Rect()
+        popup.background.getPadding(padding)
+        homeAppsMenu = popup
+        popup.apply {
+            contentView = grid
+            width = grid.columnCount * cellSize + padding.left + padding.right
+            height = ViewGroup.LayoutParams.WRAP_CONTENT
+            isFocusable = true
+            isOutsideTouchable = true
+            setOnDismissListener { homeAppsMenu = null }
+            showAsDropDown(anchor, 0, -padding.top, Gravity.END)
+        }
     }
 
     private fun showDateTimeMenu(anchor: View) {
@@ -263,6 +295,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         anchor.showPopupMenu(
             R.menu.alignment,
             configure = { menu ->
+                MenuCompat.setGroupDividerEnabled(menu, true)
                 menu.findItem(R.id.alignmentBottom).setTitle(
                     if (prefs.homeBottomAlignment) R.string.bottom_on else R.string.bottom_off
                 )
@@ -300,11 +333,10 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun showTextSizeDialog() {
-        var stepper: DialogTextSizeBinding? = null
-        val dialog = requireContext().createDialog(R.string.text_size, R.string.okay) { container ->
-            DialogTextSizeBinding.inflate(layoutInflater, container, false).also { stepper = it }.root
-        }
-        stepper?.apply {
+        val dialog = requireContext().createDialog(R.string.text_size, R.string.okay)
+        val stepper = DialogTextSizeBinding.inflate(dialog.layoutInflater)
+        dialog.setView(stepper.root)
+        stepper.apply {
             val current = pendingOrCurrentTextSizeScale()
             var maxScale = if (isTablet(requireContext()) || current > 1.5f) 2f else 1.5f
             textSizeCurrent.text = formatScale(current)
@@ -323,18 +355,21 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     // Play policy: prominent disclosure and an explicit Accept before sending the user to
     // accessibility settings. Not now, the close icon, back or tapping outside never count as consent.
     private fun showAccessibilityDialog() {
+        val help = object : ClickableSpan() {
+            override fun onClick(widget: View) = requireContext().openUrl(Constants.URL_DOUBLE_TAP)
+        }
         showDialog(
             requireContext().createDialog(
                 title = R.string.accessibility_permission,
                 action = R.string.accept,
-                message = R.string.accessibility_disclosure,
+                message = buildSpannedString {
+                    append(getText(R.string.accessibility_disclosure))
+                    append("\n\n")
+                    inSpans(help) { append(getText(R.string.not_working)) }
+                },
                 neutral = R.string.not_now,
                 onAction = { openAccessibilityService() },
-            ) { container ->
-                DialogNotWorkingBinding.inflate(layoutInflater, container, false).root.apply {
-                    setOnClickListener { requireContext().openUrl(Constants.URL_DOUBLE_TAP) }
-                }
-            }
+            )
         )
     }
 
@@ -551,7 +586,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             requireContext().createDialog(
                 title = R.string.wallpaper,
                 action = if (dark) R.string.black else R.string.white,
-                message = R.string.theme_wallpaper_message,
+                message = getText(R.string.theme_wallpaper_message),
                 neutral = R.string.keep_current,
                 onNeutral = { applyTheme(appTheme) },
                 onAction = {
@@ -697,6 +732,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     override fun onDestroyView() {
+        homeAppsMenu?.dismiss()
         // Dismissing the text size dialog applies any pending scale via its dismiss listener
         dialog?.dismiss()
         dialog = null
