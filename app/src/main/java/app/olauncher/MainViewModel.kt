@@ -51,6 +51,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val toggleDateTime = MutableLiveData<Unit>()
     val updateSwipeApps = MutableLiveData<Any>()
     val appList = MutableLiveData<List<AppModel>?>()
+    private var appListJob: Job? = null
+    // Picker results can contain hidden apps. Never publish them to the normal drawer.
+    val pickerApps = MutableLiveData<List<AppModel>>()
+    private var pickerJob: Job? = null
     val hiddenApps = MutableLiveData<List<AppModel>?>()
     private var hiddenAppsJob: Job? = null
     val isOlauncherDefault = MutableLiveData<Boolean>()
@@ -109,6 +113,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun launchShortcut(appModel: AppModel.PinnedShortcut) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
+            appContext.showToast(R.string.unable_to_open_shortcut)
+            return
+        }
         val launcher = appContext.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
         val query = LauncherApps.ShortcutQuery().apply {
             setPackage(appModel.appPackage)
@@ -402,9 +410,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getAppList(includeHiddenApps: Boolean = false) {
-        viewModelScope.launch {
-            val apps = getAppsList(appContext, prefs, includeRegularApps = true, includeHiddenApps)
-            appList.value = apps
+        if (includeHiddenApps) {
+            pickerJob?.cancel()
+            pickerJob = viewModelScope.launch {
+                pickerApps.value = getAppsList(appContext, prefs, includeHiddenApps = true)
+            }
+            return
+        }
+        appListJob?.cancel()
+        appListJob = viewModelScope.launch {
+            appList.value = getAppsList(appContext, prefs)
         }
         getPrivateSpaceAppList()
     }

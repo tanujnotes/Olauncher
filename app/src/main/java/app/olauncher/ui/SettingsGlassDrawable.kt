@@ -13,7 +13,8 @@ import android.graphics.drawable.GradientDrawable
 
 internal fun glassRadiusPx(screenRadiusPx: Int, density: Float): Float {
     val radius = screenRadiusPx - 12f * density
-    return if (radius < 20f * density) 32f * density else radius
+    val maxRadius = 32f * density
+    return if (radius < 20f * density) maxRadius else radius.coerceAtMost(maxRadius)
 }
 
 /** Clear glass with matching highlights at the top left and bottom right. */

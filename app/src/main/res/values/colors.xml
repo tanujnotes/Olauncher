@@ -3,6 +3,7 @@
     <color name="colorPrimary">@android:color/white</color>
     <color name="colorPrimaryDark">@android:color/darker_gray</color>
     <color name="colorAccent">#FFEB3B</color>
+    <color name="eink_pressed">#CCCCCC</color>
 
     <color name="dialog_surface_light">#FDFDFD</color>
     <color name="dialog_surface_dark">#141416</color>

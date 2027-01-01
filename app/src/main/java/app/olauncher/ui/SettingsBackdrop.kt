@@ -26,6 +26,14 @@ class SettingsBackdrop(context: Context, attrs: AttributeSet) : LinearLayout(con
     private var panelRadius = glassRadiusPx(0, resources.displayMetrics.density)
     private var sections = emptyList<Pair<View, SettingsGlassDrawable>>()
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // Keep the shade edge to edge, but keep each setting close to its value on wide screens.
+        val maxWidth = resources.getDimensionPixelSize(R.dimen.settings_max_width)
+        val inset = ((MeasureSpec.getSize(widthMeasureSpec) - maxWidth) / 2).coerceAtLeast(0)
+        if (paddingLeft != inset) setPadding(inset, paddingTop, inset, paddingBottom)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
     fun setGlassSections(vararg panels: View) {
         setWillNotDraw(false)
         sections = panels.map { panel ->

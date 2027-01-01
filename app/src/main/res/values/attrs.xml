@@ -12,4 +12,5 @@
     <attr name="dialogAnimation" format="reference" />
     <attr name="primaryShadeDarkColor" format="color" />
     <attr name="mainFontFamily" format="string" />
+    <attr name="animateLayoutChanges" format="boolean" />
 </resources>

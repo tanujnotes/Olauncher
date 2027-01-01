@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mainActivityLayout"
     android:layout_width="match_parent"
@@ -19,7 +20,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingVertical="72dp">
+            android:paddingTop="@dimen/settings_vertical_padding"
+            android:paddingBottom="@dimen/settings_vertical_padding">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -109,6 +111,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/apps_on_home_screen"
@@ -129,6 +132,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/show_date_time"
@@ -149,6 +153,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/home_layout_alignment"
@@ -170,6 +175,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/screen_time"
@@ -211,6 +217,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/auto_show_keyboard"
@@ -232,6 +239,7 @@
                     <TextView
                         android:id="@+id/dailyWallpaperUrl"
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/daily_wallpaper_update" />
@@ -251,6 +259,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/notification_bar"
@@ -271,6 +280,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/theme_mode"
@@ -291,6 +301,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/bold_font"
@@ -311,6 +322,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/text_size"
@@ -351,9 +363,9 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:lines="1"
                         android:text="@string/swipe_left_app"
                         android:textColor="?attr/primaryColor" />
 
@@ -362,7 +374,8 @@
                         style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:lines="1" />
+                        android:ellipsize="end"
+                        android:maxLines="2" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -372,9 +385,9 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:lines="1"
                         android:text="@string/swipe_right_app"
                         android:textColor="?attr/primaryColor" />
 
@@ -383,7 +396,8 @@
                         style="@style/SettingsValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:lines="1" />
+                        android:ellipsize="end"
+                        android:maxLines="2" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -394,6 +408,7 @@
 
                     <TextView
                         style="@style/SettingsLabel"
+                        android:layout_weight="1"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/double_tap_to_lock_screen"
@@ -436,20 +451,26 @@
                 -->
             </LinearLayout>
 
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center_horizontal"
-                android:orientation="horizontal">
+                android:layout_marginTop="12dp">
+
+                <androidx.constraintlayout.helper.widget.Flow
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    app:constraint_referenced_ids="privacy,share,rate,github,twitter"
+                    app:flow_horizontalStyle="packed"
+                    app:flow_wrapMode="chain"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/privacy"
                     style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
                     android:text="@string/privacy" />
 
                 <TextView
@@ -457,8 +478,6 @@
                     style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
                     android:text="@string/share" />
 
                 <TextView
@@ -466,8 +485,6 @@
                     style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
                     android:text="@string/rate" />
 
                 <TextView
@@ -475,8 +492,6 @@
                     style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
                     android:text="@string/github" />
 
                 <TextView
@@ -484,14 +499,12 @@
                     style="@style/SettingsFooterLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
                     android:text="@string/x_twitter" />
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <TextView
                 android:id="@+id/footer"
-                style="@style/TextSmall"
+                style="@style/TextSmallBold"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"

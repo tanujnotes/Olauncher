@@ -31,6 +31,7 @@ import androidx.core.text.inSpans
 import androidx.core.view.MenuCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
@@ -93,7 +94,11 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         componentName = ComponentName(requireContext(), DeviceAdmin::class.java)
         checkAdminPermission()
 
-        if (!requireContext().isEinkDisplay()) {
+        if (requireContext().isEinkDisplay()) {
+            binding.root.setBackgroundColor(requireContext().getColor(R.color.white))
+            // The launcher always uses the light theme on e-ink.
+            (binding.appThemeText.parent as View).visibility = View.GONE
+        } else {
             with(binding) {
                 scrollLayout.setGlassSections(launcherSection, homeSection, appearanceSection, gesturesSection)
             }
@@ -113,8 +118,13 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateTextSize()
         populateBoldFont()
         populateAlignment()
-        populateStatusBar()
         populateDateTime()
+        binding.gesturesSection.doOnLayout { section ->
+            // A long app name must leave room for the gesture label.
+            val half = (section.width - section.paddingLeft - section.paddingRight) / 2
+            binding.swipeLeftApp.maxWidth = half
+            binding.swipeRightApp.maxWidth = half
+        }
         populateSwipeApps()
         populateActionHints()
         initClickListeners()
@@ -122,16 +132,25 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         initObservers()
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Restored fragments can create views before the activity installs its window decor.
+        populateStatusBar()
+    }
+
     private fun addFooterDivider() = with(binding.footer) {
         val color = context.getColorFromAttr(R.attr.primaryColorTrans50)
-        val clear = ColorUtils.setAlphaComponent(color, 0)
-        val divider = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(clear, color, color, clear))
+        val divider = if (context.isEinkDisplay()) {
+            ColorDrawable(color)
+        } else {
+            val clear = ColorUtils.setAlphaComponent(color, 0)
+            GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(clear, color, color, clear))
+        }
         val density = resources.displayMetrics.density
         val gap = (8 * density).roundToInt()
         val thickness = (2 * density).roundToInt()
         val overhang = (4 * density).roundToInt()
-        // Leave room for both ends when the footer wraps its content in landscape.
-        updatePadding(left = overhang, right = overhang)
+        updatePadding(left = overhang, right = overhang, bottom = gap + thickness)
         overlay.add(divider)
         addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             // Measure from the visible lettering, independent of the footer's tap area.
@@ -352,6 +371,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun showAlignmentMenu(anchor: View) {
+        val rtl = anchor.layoutDirection == View.LAYOUT_DIRECTION_RTL
         anchor.showPopupMenu(
             R.menu.alignment,
             configure = { menu ->
@@ -362,9 +382,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             }
         ) { item ->
             when (item.itemId) {
-                R.id.alignmentLeft -> viewModel.updateHomeAlignment(Gravity.START)
+                R.id.alignmentLeft -> viewModel.updateHomeAlignment(if (rtl) Gravity.END else Gravity.START)
                 R.id.alignmentCenter -> viewModel.updateHomeAlignment(Gravity.CENTER)
-                R.id.alignmentRight -> viewModel.updateHomeAlignment(Gravity.END)
+                R.id.alignmentRight -> viewModel.updateHomeAlignment(if (rtl) Gravity.START else Gravity.END)
                 R.id.alignmentBottom -> updateHomeBottomAlignment()
             }
         }
@@ -728,10 +748,11 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     private fun populateAlignment() {
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         when (prefs.homeAlignment) {
-            Gravity.START -> binding.alignment.text = getString(R.string.left)
+            Gravity.START -> binding.alignment.text = getString(if (rtl) R.string.right else R.string.left)
             Gravity.CENTER -> binding.alignment.text = getString(R.string.center)
-            Gravity.END -> binding.alignment.text = getString(R.string.right)
+            Gravity.END -> binding.alignment.text = getString(if (rtl) R.string.left else R.string.right)
         }
     }
 
@@ -790,7 +811,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             requireContext().showToast(getString(R.string.long_press_to_enable))
             return
         }
-        viewModel.getAppList(true)
         findNavController().navigate(
             R.id.action_settingsFragment_to_appListFragment,
             bundleOf(Constants.Key.FLAG to flag)
@@ -821,7 +841,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     }
 
     override fun onDestroy() {
-        viewModel.checkForMessages.call()
+        if (isRemoving) viewModel.checkForMessages.call()
         super.onDestroy()
     }
 }

@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.text.Spanned
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -19,6 +20,7 @@ import androidx.annotation.MenuRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.text.getSpans
+import androidx.core.view.doOnLayout
 import app.olauncher.R
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogTitleBinding
@@ -50,8 +52,31 @@ class OlDialog(context: Context) : AlertDialog(context) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val resources = context.resources
-        val width = (resources.configuration.screenWidthDp - 48).coerceIn(1, 364)
-        window?.setLayout((width * resources.displayMetrics.density).roundToInt(), WRAP_CONTENT)
+        val config = resources.configuration
+        // Allow more room for translated titles and paired actions at large font scales.
+        val maxWidth = (364 * config.fontScale.coerceIn(1f, 1.4f)).roundToInt()
+        val width = (config.screenWidthDp - 48).coerceIn(1, maxWidth)
+        val widthPx = (width * resources.displayMetrics.density).roundToInt()
+        window?.let { dialogWindow ->
+            dialogWindow.setLayout(widthPx, WRAP_CONTENT)
+            // Leave room for system insets even when the status bar is hidden after show().
+            val maxHeight = (config.screenHeightDp * resources.displayMetrics.density * 0.85f).roundToInt()
+            dialogWindow.decorView.doOnLayout { decor ->
+                if (decor.height > maxHeight) dialogWindow.setLayout(widthPx, maxHeight)
+            }
+        }
+
+        val buttons = listOfNotNull(getButton(BUTTON_NEUTRAL), getButton(BUTTON_POSITIVE))
+            .filter { it.visibility == View.VISIBLE }
+        val buttonSpace = (width - 32) * resources.displayMetrics.density -
+            buttons.sumOf { it.paddingLeft + it.paddingRight }
+        val textWidth = buttons.sumOf { it.paint.measureText(it.text.toString()).toDouble() }.toFloat()
+        if (textWidth > buttonSpace && buttonSpace > 0) {
+            for (button in buttons) {
+                val size = button.textSize * buttonSpace / textWidth
+                button.setTextSize(TypedValue.COMPLEX_UNIT_PX, maxOf(size, 14.dpToPx().toFloat()))
+            }
+        }
 
         findViewById<TextView>(android.R.id.message)?.apply {
             setTextAppearance(R.style.OlDialogMessage)

@@ -145,4 +145,20 @@
     <string name="unable_to_open_shortcut">No se puede abrir el acceso directo</string>
     <string name="unable_to_open_app_info">No se ha podido abrir la información de la aplicación</string>
     <string name="bold_font">Fuente en negrita</string>
+    <string name="lock_layout_description">Bloquear pantalla</string>
+    <string name="all_apps">Todas las aplicaciones</string>
+    <string name="select_an_app">Selecciona una aplicación</string>
+    <string name="cannot_hide_pinned_shortcuts">No se pueden ocultar los accesos directos fijados</string>
+    <string name="settings">Ajustes</string>
+    <string name="launcher_menu">Menú de Olauncher</string>
+    <string name="app_info">Información de la aplicación</string>
+    <string name="wallpaper">Fondo de pantalla</string>
+    <string name="keep_current">Mantener el actual</string>
+    <string name="theme_wallpaper_message">¿Quieres mantener el fondo de pantalla actual o cambiarlo por uno de color liso que combine con el nuevo tema?</string>
+    <string name="bottom_alignment_on">Alineación inferior activada</string>
+    <string name="bottom_alignment_off">Alineación inferior desactivada</string>
+    <string name="bold_text_on">Negrita activada</string>
+    <string name="bold_text_off">Negrita desactivada</string>
+    <string name="private_space_lock">Bloquear espacio privado</string>
+    <string name="private_space_unlock">Desbloquear espacio privado</string>
 </resources><!-- Spanish -->

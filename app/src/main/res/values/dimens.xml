@@ -5,4 +5,6 @@
     <dimen name="alphabet_recycler_margin_start">320dp</dimen>
     <dimen name="settings_wallpaper_blur_radius">32dp</dimen>
     <dimen name="settings_section_horizontal_padding">20dp</dimen>
+    <dimen name="settings_vertical_padding">72dp</dimen>
+    <dimen name="settings_max_width">680dp</dimen>
 </resources>

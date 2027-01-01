@@ -48,6 +48,7 @@
         <item name="textAppearanceLargePopupMenu">@style/OlPopupMenuText</item>
         <item name="textAppearanceSmallPopupMenu">@style/OlPopupMenuText</item>
         <item name="android:alertDialogTheme">@style/OlAlertDialogLight</item>
+        <item name="animateLayoutChanges">true</item>
         <item name="dialogAnimation">@style/OlDialogAnimation</item>
 
     </style>
@@ -97,6 +98,7 @@
         <item name="textAppearanceLargePopupMenu">@style/OlPopupMenuText</item>
         <item name="textAppearanceSmallPopupMenu">@style/OlPopupMenuText</item>
         <item name="android:alertDialogTheme">@style/OlAlertDialogDark</item>
+        <item name="animateLayoutChanges">true</item>
         <item name="dialogAnimation">@style/OlDialogAnimation</item>
 
     </style>
@@ -145,8 +147,10 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textDirection">ltr</item>
-        <item name="android:paddingHorizontal">24dp</item>
-        <item name="android:paddingVertical">@dimen/app_padding_vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">@dimen/app_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/app_padding_vertical</item>
         <item name="android:visibility">gone</item>
     </style>
 
@@ -212,6 +216,7 @@
     </style>
 
     <style name="OlDialogTitle" parent="TextLarge">
+        <item name="android:hyphenationFrequency">normal</item>
         <item name="android:shadowRadius">0</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
@@ -250,6 +255,8 @@
 
     <!-- Applied over AppTheme on e-ink displays or when system animations are off -->
     <style name="NoAnimationOverlay">
+        <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
+        <item name="animateLayoutChanges">false</item>
         <item name="popupMenuStyle">@style/OlPopupMenu.NoAnimation</item>
         <item name="dialogAnimation">@style/NoWindowAnimation</item>
     </style>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Apply before view inflation, including when Android restores a fragment. -->
+    <style name="EinkOverlay" parent="NoAnimationOverlay">
+        <!-- Inherit the fully transparent Home window so the wallpaper is visible without a tint. -->
+        <item name="primaryTextShadowColor">@android:color/transparent</item>
+        <item name="primaryColorTrans50">#606060</item>
+        <item name="primaryColorTrans80">#404040</item>
+        <item name="primaryColorInverseTrans50">@color/white</item>
+        <item name="primaryShadeColor">@color/white</item>
+        <item name="primaryShadeDarkColor">@color/white</item>
+        <item name="android:textColorHighlight">@color/eink_pressed</item>
+
+        <item name="popupSurfaceColor">@color/white</item>
+        <item name="popupTextColor">@color/black</item>
+        <item name="popupMenuStyle">@style/OlPopupMenu.NoAnimation.Eink</item>
+        <item name="dropDownListViewStyle">@style/EinkMenuList</item>
+        <item name="android:borderlessButtonStyle">@style/EinkButton</item>
+        <item name="android:alertDialogTheme">@style/OlAlertDialogLight.Eink</item>
+    </style>
+
+    <style name="OlPopupMenu.NoAnimation.Eink">
+        <item name="android:popupBackground">@drawable/bg_eink_popup</item>
+        <item name="android:popupElevation">0dp</item>
+    </style>
+
+    <style name="EinkMenuList" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:listSelector">@drawable/eink_feedback</item>
+        <item name="android:overScrollMode">never</item>
+        <item name="android:scrollbars">none</item>
+    </style>
+
+    <style name="OlAlertDialogLight.Eink">
+        <item name="android:windowBackground">@drawable/bg_eink_dialog</item>
+        <item name="android:windowElevation">0dp</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:backgroundDimAmount">0</item>
+        <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
+        <item name="android:textColorSecondary">#404040</item>
+        <item name="android:textColorHighlight">@color/eink_pressed</item>
+        <item name="android:selectableItemBackgroundBorderless">@drawable/eink_feedback</item>
+        <item name="android:borderlessButtonStyle">@style/EinkButton</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/OlDialogButton.Positive.Eink</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/OlDialogButton.Eink</item>
+    </style>
+
+    <style name="EinkButton" parent="@android:style/Widget.Material.Button.Borderless">
+        <item name="android:background">@drawable/eink_feedback</item>
+    </style>
+
+    <style name="OlDialogButton.Positive.Eink">
+        <item name="android:background">@drawable/eink_feedback</item>
+    </style>
+
+    <style name="OlDialogButton.Eink">
+        <item name="android:background">@drawable/eink_feedback</item>
+    </style>
+</resources>

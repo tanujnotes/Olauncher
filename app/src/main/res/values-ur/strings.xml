@@ -149,4 +149,10 @@
     <string name="invalid_shortcut">شارٹ کٹ درست نہیں ہے</string>
     <string name="shortcut_not_found">شارٹ کٹ نہیں ملا</string>
     <string name="unable_to_open_shortcut">شارٹ کٹ نہیں کھل سکا</string>
+    <string name="launcher_menu">Olauncher مینو</string>
+    <string name="app_info">ایپ کی معلومات</string>
+    <string name="bottom_alignment_on">نیچے کی طرف سیدھ فعال ہو گئی ہے</string>
+    <string name="bottom_alignment_off">نیچے کی طرف سیدھ غیر فعال ہو گئی ہے</string>
+    <string name="bold_text_on">موٹا فونٹ فعال ہو گیا ہے</string>
+    <string name="bold_text_off">موٹا فونٹ غیر فعال ہو گیا ہے</string>
 </resources>

@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.view.Gravity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
+import app.olauncher.helper.isEinkDisplay
 
 class Prefs(context: Context) {
     private val PREFS_FILENAME = "app.olauncher"
@@ -119,6 +120,7 @@ class Prefs(context: Context) {
     private val IS_SHORTCUT_SWIPE_RIGHT = "IS_SHORTCUT_SWIPE_RIGHT"
 
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_FILENAME, 0)
+    private val eink = context.isEinkDisplay()
 
     var firstOpen: Boolean
         get() = prefs.getBoolean(FIRST_OPEN, true)
@@ -145,7 +147,7 @@ class Prefs(context: Context) {
         set(value) = prefs.edit { putBoolean(LOCK_MODE, value).apply() }
 
     var autoShowKeyboard: Boolean
-        get() = prefs.getBoolean(AUTO_SHOW_KEYBOARD, true)
+        get() = prefs.getBoolean(AUTO_SHOW_KEYBOARD, !eink)
         set(value) = prefs.edit { putBoolean(AUTO_SHOW_KEYBOARD, value).apply() }
 
     var keyboardMessageShown: Boolean
@@ -181,7 +183,7 @@ class Prefs(context: Context) {
         set(value) = prefs.edit { putInt(APP_LABEL_ALIGNMENT, value).apply() }
 
     var showStatusBar: Boolean
-        get() = prefs.getBoolean(STATUS_BAR, false)
+        get() = prefs.getBoolean(STATUS_BAR, eink)
         set(value) = prefs.edit { putBoolean(STATUS_BAR, value).apply() }
 
     var dateTimeVisibility: Int
