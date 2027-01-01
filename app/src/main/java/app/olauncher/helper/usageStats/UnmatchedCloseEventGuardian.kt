@@ -1,7 +1,6 @@
 package app.olauncher.helper.usageStats
 
 import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
 import android.util.Log
 
 /**
@@ -11,7 +10,7 @@ import android.util.Log
  * [the documentation](https://codeberg.org/fynngodau/usageDirect/wiki/Event-log-wrapper-scenarios))
  * by seeking backwards through time and scanning for the open event.
  */
-class UnmatchedCloseEventGuardian(private val usageStatsManager: UsageStatsManager) {
+internal class UnmatchedCloseEventGuardian(private val events: ForegroundEvents) {
 
     companion object {
         private const val SCAN_INTERVAL = 1000L * 60 * 60 * 24 // 24 hours
@@ -19,24 +18,17 @@ class UnmatchedCloseEventGuardian(private val usageStatsManager: UsageStatsManag
 
     /**
      * @param event      Event to validate
-     * @param queryStart Timestamp at which original query o
-     * @return True if the event is valid, false otherwise
+     * @param queryStart Start of the original query
+     * @return Whether the event is valid, or null if the history could not be read.
      */
-    fun test(event: UsageEvents.Event, queryStart: Long): Boolean {
-        val events = usageStatsManager.queryEvents(queryStart - SCAN_INTERVAL, queryStart)
-
-        // Reusable event object for iteration
-        val e = UsageEvents.Event()
-
+    fun test(event: UsageEvents.Event, queryStart: Long): Boolean? {
         // Track whether the package is currently in foreground or background
         var open = false // Not open until opened
         // The package's last resumed activity. An app's previous activity is stopped after its next one
         // resumes, so only this activity's ACTIVITY_STOPPED means the package left the foreground
         var resumedClass: String? = null
 
-        while (events.hasNextEvent()) {
-            events.getNextEvent(e)
-
+        val complete = events.read(queryStart - SCAN_INTERVAL, queryStart) { e ->
             if (e.eventType == UsageEvents.Event.DEVICE_STARTUP) {
                 // Consider all apps closed after startup according to docs
                 open = false
@@ -46,11 +38,11 @@ class UnmatchedCloseEventGuardian(private val usageStatsManager: UsageStatsManag
             if (event.packageName == e.packageName) {
                 when (e.eventType) {
                     // see EventLogWrapper
-                    UsageEvents.Event.ACTIVITY_RESUMED, 4 -> {
+                    UsageEvents.Event.ACTIVITY_RESUMED, CONTINUE_PREVIOUS_DAY -> {
                         open = true
                         resumedClass = e.className
                     }
-                    UsageEvents.Event.ACTIVITY_PAUSED, 3 -> {
+                    UsageEvents.Event.ACTIVITY_PAUSED, END_OF_DAY -> {
                         if (e.timeStamp != event.timeStamp) {
                             // Don't flip to 'false' if we're looking at the original event itself
                             open = false
@@ -64,6 +56,8 @@ class UnmatchedCloseEventGuardian(private val usageStatsManager: UsageStatsManag
                 }
             }
         }
+
+        if (!complete) return null
 
         val result = if (open) "True" else "Faulty"
         Log.d("Guardian", "Scanned for package ${event.packageName} and determined event to be $result")

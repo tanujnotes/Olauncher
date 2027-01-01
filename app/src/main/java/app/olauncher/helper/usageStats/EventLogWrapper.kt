@@ -11,10 +11,16 @@ import java.util.function.BiConsumer
 import kotlin.math.max
 import kotlin.math.min
 
-class EventLogWrapper(private val context: Context) {
-    private val usageStatsManager by lazy { context.getSystemService("usagestats") as UsageStatsManager }
-    private val guardian = UnmatchedCloseEventGuardian(usageStatsManager)
+class EventLogWrapper internal constructor(
+    private val context: Context,
+    private val events: ForegroundEvents
+) {
+    constructor(context: Context) : this(
+        context,
+        ForegroundEvents(context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager)
+    )
 
+    private val guardian = UnmatchedCloseEventGuardian(events)
 
     /**
      * Collects event information from system to calculate and aggregate precise
@@ -25,9 +31,9 @@ class EventLogWrapper(private val context: Context) {
      *
      * @param start First point in time to include in results
      * @param end   Last point in time to include in results
-     * @return A list of foreground stats for the specified period
+     * @return Foreground stats, or null if Android could not supply the event history.
      */
-    fun getForegroundStatsByTimestamps(start: Long, end: Long): List<ComponentForegroundStat> {
+    fun getForegroundStatsByTimestamps(start: Long, end: Long): List<ComponentForegroundStat>? {
         var queryStart = start // Can be mutated by DEVICE_STARTUP event
 
         /*
@@ -54,8 +60,6 @@ class EventLogWrapper(private val context: Context) {
         }
 
         // Assumption: events are ordered chronologically
-        val events = usageStatsManager.queryEvents(queryStart, end)
-
         /* …except that sometimes, the events that are close to each other are swapped in a way that
          * breaks the assumption that all end times which do not have a matching start time have
          * started before start. We handle those as Duplicate close event and Duplicate open event.
@@ -67,12 +71,8 @@ class EventLogWrapper(private val context: Context) {
         val moveToForegroundMap = mutableMapOf<AppClass, Long?>()
         val componentForegroundStats = mutableListOf<ComponentForegroundStat>()
 
-        // Iterate over events
-        val event = UsageEvents.Event()
-
-        while (events.hasNextEvent()) {
-            events.getNextEvent(event)
-            if (context.packageName == event.packageName) continue
+        val complete = events.read(start, end) { event ->
+            if (context.packageName == event.packageName) return@read
 
             val appClass = AppClass(event.packageName, event.className)
 
@@ -88,7 +88,7 @@ class EventLogWrapper(private val context: Context) {
                      * "An event type denoting that a component was in the foreground the previous day.
                      * This is effectively treated as a MOVE_TO_FOREGROUND."
                      */
-                4 -> {
+                CONTINUE_PREVIOUS_DAY -> {
                     // Store open timestamp in map, overwriting earlier timestamps in case of Duplicate open event
                     moveToForegroundMap[appClass] = event.timeStamp
                 }
@@ -109,7 +109,7 @@ class EventLogWrapper(private val context: Context) {
                      * "An event type denoting that a component was in the foreground when the stats
                      * rolled-over. This is effectively treated as a {@link #MOVE_TO_BACKGROUND}."
                      */
-                3 -> {
+                END_OF_DAY -> {
                     val eventBeginTime: Long? = moveToForegroundMap[appClass]?.also {
                         // Open and close events in order. Mark as closed.
                         moveToForegroundMap[appClass] = null
@@ -117,7 +117,7 @@ class EventLogWrapper(private val context: Context) {
                     // App has not been in this query yet (test for Duplicate close event)
                         moveToForegroundMap.keys.none { it.packageName == event.packageName } &&
                         // Test if this unmatched close event is True by asking the Guardian to scan for it
-                        guardian.test(event, queryStart)
+                        (guardian.test(event, queryStart) ?: return null)
                     ) {
                         // Identified as True unmatched close event. Take start as a starting timestamp.
                         queryStart
@@ -172,6 +172,8 @@ class EventLogWrapper(private val context: Context) {
                 }
             }
         }
+
+        if (!complete) return null
 
         // Iterate over remaining start events
         moveToForegroundMap.forEach { (key, value) ->
@@ -235,7 +237,7 @@ class EventLogWrapper(private val context: Context) {
         cal.add(Calendar.DAY_OF_YEAR, 1)
         val endTime = cal.timeInMillis
 
-        return getForegroundStatsByTimestamps(beginTime, endTime)
+        return getForegroundStatsByTimestamps(beginTime, endTime).orEmpty()
     }
 
     /**
@@ -255,7 +257,7 @@ class EventLogWrapper(private val context: Context) {
         cal.set(Calendar.SECOND, 0)
         cal.set(Calendar.MILLISECOND, 0)
         val endTime = cal.timeInMillis
-        return getForegroundStatsByTimestamps(start, endTime)
+        return getForegroundStatsByTimestamps(start, endTime).orEmpty()
     }
 
     /**
@@ -308,7 +310,7 @@ class EventLogWrapper(private val context: Context) {
         // To convert epoch day to milliseconds, we first get the UTC millis and then adjust for timezone
         val start = TimeUnit.DAYS.toMillis(day) - timeZoneOffset
         val end = TimeUnit.DAYS.toMillis(day + 1) - timeZoneOffset
-        return getForegroundStatsByTimestamps(start, end)
+        return getForegroundStatsByTimestamps(start, end).orEmpty()
     }
 
     /**
