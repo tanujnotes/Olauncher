@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -22,6 +23,7 @@ import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.graphics.ColorUtils
 import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.core.text.buildSpannedString
@@ -60,6 +62,7 @@ import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showStatusBar
 import app.olauncher.helper.showToast
 import app.olauncher.listener.DeviceAdmin
+import kotlin.math.roundToInt
 
 class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
@@ -97,6 +100,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
 
         configureStatusBarClip()
+        addFooterDivider()
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
         populateProMessage()
         populateKeyboardText()
@@ -116,6 +120,29 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         initClickListeners()
         labelSettings()
         initObservers()
+    }
+
+    private fun addFooterDivider() = with(binding.footer) {
+        val color = context.getColorFromAttr(R.attr.primaryColorTrans50)
+        val clear = ColorUtils.setAlphaComponent(color, 0)
+        val divider = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(clear, color, color, clear))
+        val density = resources.displayMetrics.density
+        val gap = (8 * density).roundToInt()
+        val thickness = (2 * density).roundToInt()
+        val overhang = (4 * density).roundToInt()
+        // Leave room for both ends when the footer wraps its content in landscape.
+        updatePadding(left = overhang, right = overhang)
+        overlay.add(divider)
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            // Measure from the visible lettering, independent of the footer's tap area.
+            val bounds = Rect()
+            paint.getTextBounds(text.toString(), 0, text.length, bounds)
+            val lastLine = layout.lineCount - 1
+            val top = totalPaddingTop + layout.getLineBaseline(lastLine) + bounds.bottom + gap
+            val lineWidth = layout.getLineWidth(lastLine).roundToInt() + 2 * overhang
+            val left = (width - lineWidth) / 2
+            divider.setBounds(left, top, left + lineWidth, top + thickness)
+        }
     }
 
     override fun onClick(view: View) {
