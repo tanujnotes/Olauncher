@@ -20,10 +20,6 @@ To maintain the simplicity of the launcher, a few niche features are available b
 
 Please check out the **[About](https://tanujnotes.substack.com/p/olauncher-minimal-af-launcher?utm_source=github)** page in the Olauncher settings for a complete list of features and **FAQs**.
 
-### Open the app drawer without swiping
-
-Press the Menu key on the home screen. In a key mapper or automation app, start an activity with action `app.olauncher.action.OPEN_APP_DRAWER` and package `app.olauncher`. For debug builds, use `app.olauncher.debug` as the package and action prefix.
-
 ##
 
 License: [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html)
